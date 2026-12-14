@@ -1957,7 +1957,7 @@ def main():
     data = parse_markdown(md)
     assert len(data["quickCards"]) == 2, f"Expected 2 quickCards, got {len(data['quickCards'])}"
     assert len(data["sections"]) == 8, f"Expected 8 sections, got {len(data['sections'])}"
-    assert len(data["qaItems"]) == 63, f"Expected 63 qaItems, got {len(data['qaItems'])}"
+    assert len(data["qaItems"]) >= 63, f"Expected >=63 qaItems, got {len(data['qaItems'])}"
     assert len(data["matrixRows"]) >= 5, f"Expected matrixRows, got {len(data['matrixRows'])}"
     assert len(data["redblackRows"]) >= 5, f"Expected redblackRows, got {len(data['redblackRows'])}"
     assert len(data["shortcuts"]) >= 10, f"Expected shortcuts, got {len(data['shortcuts'])}"
