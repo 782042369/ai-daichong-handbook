@@ -1,6 +1,6 @@
 # AI 代充客服一问一答手册
 
-覆盖 ChatGPT（Plus / Pro / Codex）、Claude（Pro / Max / Claude Code）、Gemini（AI Pro / Ultra）、Cursor、Grok（SuperGrok）等海外 AI 会员代充全场景客服话术与排查技巧。
+覆盖 ChatGPT（Plus / Pro / Codex）、Claude（Pro / Max / Claude Code）、Gemini（AI Pro / Ultra）等海外 AI 会员代充全场景客服话术与排查技巧。
 
 ## 网页功能
 

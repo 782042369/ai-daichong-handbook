@@ -132,20 +132,18 @@ def parse_markdown(md: str) -> dict:
         "三": "green",
         "四": "red",
         "五": "amber",
-        "六": "slate",
-        "七": "amber",
-        "八": "red",
+        "六": "amber",
+        "七": "red",
     }
 
     short_names = {
         "一": "售前咨询",
-        "二": "发货配合",
+        "二": "自助充值",
         "三": "ChatGPT",
         "四": "Claude 风控",
         "五": "Gemini",
-        "六": "Cursor / Grok",
-        "七": "网络与合规",
-        "八": "售后与纠纷",
+        "六": "网络与合规",
+        "七": "售后与纠纷",
     }
 
     for idx, sm in enumerate(sec_matches):
@@ -155,7 +153,7 @@ def parse_markdown(md: str) -> dict:
         end = sec_matches[idx + 1].start() if idx + 1 < len(sec_matches) else len(md)
         body = md[start:end].strip()
 
-        if cn_num == "九":
+        if cn_num == "八":
             sub_parts = re.split(r"^### ", body, flags=re.M)
             for sp in sub_parts:
                 if sp.startswith("1. 一眼定责矩阵"):
@@ -324,7 +322,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 代充客服应答工作台</title>
-  <meta name="description" content="ChatGPT、Claude、Gemini、Cursor、Grok 全场景客服一问一答话术库，支持极速检索与一键复制。" />
+  <meta name="description" content="ChatGPT、Claude、Gemini 全场景客服一问一答话术库，支持极速检索与一键复制。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071E3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='-apple-system,sans-serif' font-size='26' font-weight='700'%3EQA%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -2164,8 +2162,8 @@ def main():
     md = MD_PATH.read_text(encoding="utf-8")
     data = parse_markdown(md)
     assert len(data["quickCards"]) == 2, f"Expected 2 quickCards, got {len(data['quickCards'])}"
-    assert len(data["sections"]) == 8, f"Expected 8 sections, got {len(data['sections'])}"
-    assert len(data["qaItems"]) >= 63, f"Expected >=63 qaItems, got {len(data['qaItems'])}"
+    assert len(data["sections"]) == 7, f"Expected 7 sections, got {len(data['sections'])}"
+    assert len(data["qaItems"]) >= 60, f"Expected >=60 qaItems, got {len(data['qaItems'])}"
     assert len(data["matrixRows"]) >= 5, f"Expected matrixRows, got {len(data['matrixRows'])}"
     assert len(data["redblackRows"]) >= 5, f"Expected redblackRows, got {len(data['redblackRows'])}"
     assert len(data["shortcuts"]) >= 10, f"Expected shortcuts, got {len(data['shortcuts'])}"
