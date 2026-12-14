@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-将 AI代充客服一问一答手册.md 构建为单文件零依赖静态网页 index.html。
+将 AI代充客服一问一答手册.md 构建为单文件零依赖现代客服工作台网页 index.html。
 """
 
 import html
@@ -18,16 +18,26 @@ def strip_md_for_copy(text: str) -> str:
     t = text.strip()
     t = re.sub(r"\*\*(.+?)\*\*", r"\1", t)
     t = re.sub(r"`([^`]+)`", r"\1", t)
-    # 清理多余空行
     t = re.sub(r"\n{3,}", "\n\n", t)
     return t
 
 
+def make_preview(text: str, limit: int = 56) -> str:
+    """生成单行精炼摘要，供问题列表快速扫读。"""
+    clean = re.sub(r"\s+", " ", text).strip()
+    return clean if len(clean) <= limit else clean[:limit].rstrip("，。、：； ") + "…"
+
+
 def render_inline_md(text: str) -> str:
-    """将行内 Markdown（加粗、行内代码、换行）安全转为 HTML。"""
+    """将行内 Markdown（加粗、行内代码、URL 链接）安全转为 HTML。"""
     escaped = html.escape(text)
     escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+    escaped = re.sub(
+        r"(https?://[^\s<>&\"']+)",
+        r'<a href="\1" target="_blank" rel="noopener noreferrer">\1</a>',
+        escaped,
+    )
     return escaped
 
 
@@ -94,12 +104,15 @@ def parse_markdown(md: str) -> dict:
     quick_cards = []
     for m in re.finditer(r"### 快捷卡片 ([A-Z])：([^\n]+)\n+```text\n(.*?)\n```", md, re.S):
         code, title, body = m.group(1), m.group(2).strip(), m.group(3).strip()
+        clean_title = re.sub(r"（.*?）", "", title).strip()
         quick_cards.append({
             "id": f"card-{code.lower()}",
             "code": f"/{'须知' if code == 'A' else '结单'}",
-            "badge": "成交前留痕" if code == "A" else "发货后必发",
-            "title": title,
+            "badge": "成交前留底" if code == "A" else "发货后必发",
+            "title": clean_title,
+            "subtitle": "新客成交前必发，提前同步质保边界" if code == "A" else "充完随手发出，附网络与防封提醒",
             "copyText": body,
+            "preview": make_preview(body, 64),
             "html": render_block_md(body),
         })
 
@@ -118,18 +131,18 @@ def parse_markdown(md: str) -> dict:
         "二": "blue",
         "三": "green",
         "四": "red",
-        "五": "yellow",
-        "六": "neutral",
-        "七": "yellow",
+        "五": "amber",
+        "六": "slate",
+        "七": "amber",
         "八": "red",
     }
 
     short_names = {
         "一": "售前咨询",
         "二": "发货配合",
-        "三": "ChatGPT 专题",
+        "三": "ChatGPT",
         "四": "Claude 风控",
-        "五": "Gemini 专题",
+        "五": "Gemini",
         "六": "Cursor / Grok",
         "七": "网络与合规",
         "八": "售后与纠纷",
@@ -143,7 +156,6 @@ def parse_markdown(md: str) -> dict:
         body = md[start:end].strip()
 
         if cn_num == "九":
-            # 解析第九章：一眼定责矩阵、红黑榜、快捷短语
             sub_parts = re.split(r"^### ", body, flags=re.M)
             for sp in sub_parts:
                 if sp.startswith("1. 一眼定责矩阵"):
@@ -185,6 +197,24 @@ def parse_markdown(md: str) -> dict:
                                     "reason": render_inline_md(cols[2]),
                                 })
                 elif sp.startswith("3. 客服快捷短语"):
+                    sc_label_map = {
+                        "/须知": "下单须知",
+                        "/结单": "发货结单",
+                        "/负载": "负载爆满",
+                        "/2fa": "两步验证",
+                        "/远程": "远程协助",
+                        "/电脑": "电脑操作",
+                        "/分流": "分流规则",
+                        "/违规": "违规防封",
+                        "/质保": "掉单质保",
+                        "/自退": "主动退款",
+                        "/claude": "风控预警",
+                        "/锁区": "地区锁区",
+                        "/开票": "开发票",
+                        "/对公": "对公采购",
+                        "/排查": "售后收集",
+                        "/续费": "续费提醒",
+                    }
                     for line in sp.splitlines():
                         m_sc = re.match(r"^- `(/[^`]+)`\s*->\s*(.+)$", line.strip())
                         if m_sc:
@@ -198,16 +228,16 @@ def parse_markdown(md: str) -> dict:
                                 target_q = "card-a"
                             elif "卡片 B" in desc:
                                 target_q = "card-b"
+                            short_desc = sc_label_map.get(cmd, cmd.lstrip("/"))
                             shortcut_items.append({
                                 "cmd": cmd,
-                                "desc": re.sub(r"（.*?）", "", desc).replace("快捷卡片 A", "下单前必发须知").replace("快捷卡片 B", "发货完成结单语").strip(),
+                                "desc": short_desc,
                                 "detail": desc,
                                 "target": target_q,
                             })
             continue
 
         sec_id = f"sec-{idx + 1}"
-        # 章节级内部提醒
         sec_tip = ""
         first_q = re.search(r"^### Q\d+：", body, re.M)
         preamble = body[:first_q.start()].strip() if first_q else ""
@@ -221,11 +251,10 @@ def parse_markdown(md: str) -> dict:
             "num": cn_num,
             "title": sec_title,
             "shortName": short_names.get(cn_num, sec_title),
-            "tone": color_map.get(cn_num, "neutral"),
+            "tone": color_map.get(cn_num, "slate"),
             "tip": sec_tip,
         })
 
-        # 提取每一条 Q
         q_matches = list(re.finditer(r"^### (Q\d+)：([^\n]+)$", body, re.M))
         for q_idx, qm in enumerate(q_matches):
             q_num = qm.group(1)
@@ -233,10 +262,8 @@ def parse_markdown(md: str) -> dict:
             q_start = qm.end()
             q_end = q_matches[q_idx + 1].start() if q_idx + 1 < len(q_matches) else len(body)
             q_body = body[q_start:q_end].strip()
-            # 去掉结尾分隔线
             q_body = re.sub(r"\n---\s*$", "", q_body).strip()
 
-            # 提取【直接复制】引用块
             ans_lines = []
             tip_lines = []
             mode = None
@@ -269,12 +296,15 @@ def parse_markdown(md: str) -> dict:
             qa_items.append({
                 "id": q_num,
                 "sectionId": sec_id,
+                "sectionTitle": sec_title,
                 "sectionShort": short_names.get(cn_num, sec_title),
-                "tone": color_map.get(cn_num, "neutral"),
+                "tone": color_map.get(cn_num, "slate"),
                 "question": q_title,
+                "preview": make_preview(copy_text, 54),
                 "answerHtml": render_block_md(ans_md),
                 "copyText": copy_text,
                 "tipHtml": render_block_md(tip_md) if tip_md else "",
+                "secTip": sec_tip,
                 "searchIndex": f"{q_num} {q_title} {copy_text} {tip_md} {sec_title}".lower(),
             })
 
@@ -293,83 +323,99 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 代充客服一问一答手册 — 全场景话术与实战技巧</title>
-  <meta name="description" content="ChatGPT、Claude、Gemini、Cursor、Grok 等海外 AI 会员代充全场景客服问答话术库，支持极速检索与一键复制。" />
+  <title>AI 代充客服应答工作台</title>
+  <meta name="description" content="ChatGPT、Claude、Gemini、Cursor、Grok 全场景客服一问一答话术库，支持极速检索与一键复制。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071E3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='-apple-system,sans-serif' font-size='26' font-weight='700'%3EQA%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-canvas: #FBFBFA;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #F7F6F3;
-      --bg-hover: #F3F2EE;
-      --text-primary: #111111;
-      --text-body: #2F3437;
-      --text-muted: #787774;
-      --border: #EAEAEA;
-      --border-strong: #D9D8D4;
+      --bg-canvas: #F5F5F7;
+      --bg-shell: rgba(255, 255, 255, 0.72);
+      --bg-card: #FFFFFF;
+      --bg-muted: #F0F1F4;
+      --bg-hover: #F6F7FA;
 
-      /* Muted Pastels */
-      --red-bg: #FDEBEC;
-      --red-fg: #9F2F2D;
-      --blue-bg: #E1F3FE;
-      --blue-fg: #1F6C9F;
-      --green-bg: #EDF3EC;
-      --green-fg: #346538;
-      --yellow-bg: #FBF3DB;
-      --yellow-fg: #956400;
-      --neutral-bg: #F1F0EC;
-      --neutral-fg: #52514E;
+      --ink-1: #1D1D1F;
+      --ink-2: #424245;
+      --ink-3: #6E6E73;
+      --ink-4: #86868B;
 
-      --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-      --font-serif: "Newreader", "Georgia", "Songti SC", "Noto Serif SC", serif;
-      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --accent: #0071E3;
+      --accent-hover: #0077ED;
+      --accent-soft: #EBF4FF;
+      --accent-ring: rgba(0, 113, 227, 0.16);
 
-      --radius-sm: 4px;
-      --radius-md: 8px;
-      --radius-lg: 10px;
-      --topbar-h: 60px;
+      --green-bg: #ECFDF3;
+      --green-fg: #15803D;
+      --red-bg: #FFF1F2;
+      --red-fg: #BE123C;
+      --amber-bg: #FFFBEB;
+      --amber-fg: #B45309;
+      --slate-bg: #F1F5F9;
+      --slate-fg: #475569;
+
+      --hairline: rgba(15, 23, 42, 0.075);
+      --hairline-strong: rgba(15, 23, 42, 0.13);
+      --shadow-soft: 0 12px 32px -16px rgba(15, 23, 42, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-island: 0 10px 30px -10px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05);
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: calc(var(--topbar-h) + 20px);
-    }
-
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      min-height: 100dvh;
       font-family: var(--font-sans);
+      color: var(--ink-2);
       background-color: var(--bg-canvas);
-      background-image: radial-gradient(rgba(17, 17, 17, 0.045) 1px, transparent 1px);
-      background-size: 24px 24px;
-      color: var(--text-body);
-      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
 
-    /* Top sticky bar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      height: var(--topbar-h);
-      background: rgba(251, 251, 250, 0.88);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+    /* Ambient top light bloom */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 520px;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(62% 70% at 18% 0%, rgba(0, 113, 227, 0.085), transparent 72%),
+        radial-gradient(50% 60% at 86% 4%, rgba(99, 102, 241, 0.055), transparent 70%);
     }
 
-    .topbar-inner {
-      max-width: 1280px;
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1380px;
       margin: 0 auto;
-      height: 100%;
-      padding: 0 24px;
+      padding: 18px 24px 56px;
+    }
+
+    /* Floating Glass Island Navbar */
+    .nav-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      margin-bottom: 24px;
+    }
+
+    .nav-island {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      padding: 8px 10px 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-island), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
     .brand {
@@ -377,395 +423,225 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--text-primary);
+      color: var(--ink-1);
       flex-shrink: 0;
     }
 
-    .brand-mark {
-      width: 26px;
-      height: 26px;
-      border: 1px solid var(--text-primary);
-      border-radius: 6px;
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--ink-1);
+      color: #FFFFFF;
       display: grid;
       place-items: center;
       font-family: var(--font-mono);
       font-size: 12px;
-      font-weight: 600;
-      background: var(--text-primary);
-      color: #FFFFFF;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
-    .brand-title {
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
       font-size: 14px;
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
+      color: var(--ink-1);
     }
 
-    .search-wrap {
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-4);
+    }
+
+    /* Spotlight Search */
+    .search-box {
       position: relative;
       flex: 1;
-      max-width: 480px;
+      max-width: 520px;
+      margin: 0 auto;
     }
 
-    .search-icon {
+    .search-ico {
       position: absolute;
-      left: 12px;
+      left: 14px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--text-muted);
-      pointer-events: none;
+      color: var(--ink-4);
       display: flex;
+      pointer-events: none;
+      transition: color 200ms var(--ease-spring);
     }
 
     .search-input {
       width: 100%;
-      height: 36px;
-      padding: 0 72px 0 36px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg-surface);
+      height: 38px;
+      padding: 0 76px 0 38px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: rgba(245, 245, 247, 0.85);
+      color: var(--ink-1);
       font-family: var(--font-sans);
       font-size: 13.5px;
-      color: var(--text-primary);
       outline: none;
-      transition: border-color 150ms ease, background-color 150ms ease;
+      transition: all 220ms var(--ease-spring);
     }
 
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
+    .search-input::placeholder { color: var(--ink-4); }
 
     .search-input:focus {
-      border-color: var(--text-primary);
+      background: #FFFFFF;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-ring);
     }
+
+    .search-box:focus-within .search-ico { color: var(--accent); }
 
     .search-right {
       position: absolute;
-      right: 8px;
+      right: 10px;
       top: 50%;
       transform: translateY(-50%);
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
 
-    .clear-btn {
+    .btn-clear {
       display: none;
       border: none;
-      background: transparent;
-      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--ink-2);
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
       cursor: pointer;
-      padding: 2px 6px;
       font-size: 12px;
-      border-radius: 4px;
-    }
-
-    .clear-btn:hover {
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-    }
-
-    .clear-btn.visible {
-      display: inline-flex;
       align-items: center;
+      justify-content: center;
+      padding: 0;
     }
 
-    kbd {
+    .btn-clear.visible { display: inline-flex; }
+    .btn-clear:hover { background: rgba(15, 23, 42, 0.14); }
+
+    .kbd {
       font-family: var(--font-mono);
       font-size: 11px;
-      color: var(--text-muted);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1px 5px;
-      line-height: 1.4;
+      color: var(--ink-3);
+      background: #FFFFFF;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
+      padding: 1px 6px;
+      line-height: 1.5;
     }
 
-    .topbar-actions {
+    .nav-actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-left: auto;
       flex-shrink: 0;
     }
 
-    .btn-ghost {
-      height: 32px;
-      padding: 0 11px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      background: var(--bg-surface);
-      color: var(--text-body);
+    /* Segmented toggle switch for Internal Mode */
+    .switch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      color: var(--ink-2);
       font-family: var(--font-sans);
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+      transition: all 220ms var(--ease-spring);
       white-space: nowrap;
     }
 
-    .btn-ghost:hover {
-      background: var(--bg-subtle);
-      border-color: var(--border-strong);
+    .switch-pill:hover { border-color: var(--hairline-strong); background: var(--bg-hover); }
+    .switch-pill:active { transform: scale(0.97); }
+
+    .switch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      transition: background-color 220ms var(--ease-spring), box-shadow 220ms var(--ease-spring);
     }
 
-    .btn-ghost:active {
-      transform: scale(0.98);
+    .switch-pill.active .switch-dot {
+      background: #16A34A;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
     }
 
-    .btn-ghost.active {
-      background: var(--text-primary);
-      border-color: var(--text-primary);
-      color: #FFFFFF;
-    }
-
-    .btn-primary {
-      height: 32px;
-      padding: 0 12px;
-      border: 1px solid var(--text-primary);
-      border-radius: 5px;
-      background: var(--text-primary);
-      color: #FFFFFF;
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background-color 140ms ease, transform 120ms ease;
-      white-space: nowrap;
-    }
-
-    .btn-primary:hover {
-      background: #2C2C2C;
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary.copied,
-    .btn-copy.copied {
-      background: var(--green-bg);
-      border-color: #C7DEC4;
-      color: var(--green-fg);
-    }
-
-    /* Main Shell */
-    .shell {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 36px 24px 96px;
+    /* Quick Action Ribbon (Shortcuts + 2 Must-Send Cards) */
+    .deck-top {
       display: grid;
-      grid-template-columns: 236px minmax(0, 1fr);
-      gap: 44px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
     }
 
-    /* Sidebar */
-    .sidebar {
-      position: sticky;
-      top: calc(var(--topbar-h) + 24px);
-      max-height: calc(100vh - var(--topbar-h) - 48px);
-      overflow-y: auto;
-      padding-right: 4px;
+    /* Double-Bezel Shell */
+    .bezel {
+      padding: 6px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow-soft);
     }
 
-    .sidebar-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin: 0 0 10px 10px;
+    .bezel-core {
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.045);
+      height: 100%;
     }
 
-    .nav-list {
-      list-style: none;
-      margin: 0 0 24px;
-      padding: 0;
+    .shortcuts-core {
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
-    }
-
-    .nav-btn {
-      width: 100%;
-      border: none;
-      background: transparent;
-      text-align: left;
-      padding: 7px 10px;
-      border-radius: 6px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      color: var(--text-body);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      transition: background-color 120ms ease, color 120ms ease;
-    }
-
-    .nav-btn:hover {
-      background: var(--bg-hover);
-      color: var(--text-primary);
-    }
-
-    .nav-btn.active {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-weight: 600;
-      box-shadow: inset 0 0 0 1px var(--border);
-    }
-
-    .nav-btn.muted {
-      opacity: 0.42;
-    }
-
-    .nav-count {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-      background: var(--bg-subtle);
-      padding: 1px 6px;
-      border-radius: 9999px;
-      flex-shrink: 0;
-    }
-
-    .nav-btn.active .nav-count {
-      background: var(--neutral-bg);
-      color: var(--text-primary);
-    }
-
-    .sidebar-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 16px 10px;
-    }
-
-    /* Mobile category rail */
-    .mobile-rail {
-      display: none;
-      overflow-x: auto;
-      gap: 6px;
-      padding: 10px 16px;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .mobile-rail::-webkit-scrollbar {
-      display: none;
-    }
-
-    .rail-chip {
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-      background: var(--bg-canvas);
-      color: var(--text-body);
-      font-size: 12.5px;
-      padding: 5px 11px;
-      border-radius: 5px;
-      cursor: pointer;
-      font-family: var(--font-sans);
-    }
-
-    .rail-chip.active {
-      background: var(--text-primary);
-      border-color: var(--text-primary);
-      color: #FFFFFF;
-    }
-
-    /* Content column */
-    .content {
-      min-width: 0;
-      max-width: 920px;
-    }
-
-    /* Editorial Hero */
-    .hero {
-      padding-bottom: 28px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 28px;
-    }
-
-    .hero-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      padding: 3px 9px;
-      line-height: 1.3;
-      white-space: nowrap;
-    }
-
-    .pill-blue { background: var(--blue-bg); color: var(--blue-fg); }
-    .pill-red { background: var(--red-bg); color: var(--red-fg); }
-    .pill-green { background: var(--green-bg); color: var(--green-fg); }
-    .pill-yellow { background: var(--yellow-bg); color: var(--yellow-fg); }
-    .pill-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
-
-    .hero h1 {
-      margin: 0 0 10px;
-      font-family: var(--font-serif);
-      font-size: clamp(26px, 3.4vw, 36px);
-      font-weight: 600;
-      line-height: 1.18;
-      letter-spacing: -0.025em;
-      color: var(--text-primary);
-    }
-
-    .hero-desc {
-      margin: 0;
-      font-size: 14.5px;
-      color: var(--text-muted);
-      max-width: 680px;
-    }
-
-    /* Quick Shortcut Bar */
-    .shortcut-bar {
-      margin-bottom: 28px;
-      padding: 16px 18px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-    }
-
-    .shortcut-head {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 12px;
     }
 
-    .shortcut-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-primary);
+    .panel-head {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .shortcut-hint {
+    .eyebrow {
       font-size: 12px;
-      color: var(--text-muted);
+      font-weight: 600;
+      color: var(--ink-1);
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .panel-hint {
+      font-size: 11.5px;
+      color: var(--ink-4);
     }
 
     .shortcut-grid {
@@ -774,310 +650,124 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       gap: 7px;
     }
 
-    .shortcut-btn {
-      border: 1px solid var(--border);
-      background: var(--bg-canvas);
-      border-radius: 5px;
-      padding: 5px 9px;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      color: var(--text-body);
-      cursor: pointer;
+    .sc-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-canvas);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 200ms var(--ease-spring);
     }
 
-    .shortcut-btn:hover {
-      border-color: var(--text-primary);
-      background: var(--bg-surface);
-      color: var(--text-primary);
+    .sc-chip:hover {
+      background: #FFFFFF;
+      border-color: rgba(0, 113, 227, 0.35);
+      color: var(--ink-1);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px -4px rgba(0, 113, 227, 0.18);
     }
 
-    .shortcut-btn:active {
-      transform: scale(0.98);
-    }
+    .sc-chip:active { transform: scale(0.97); }
 
-    .shortcut-cmd {
+    .sc-cmd {
       font-family: var(--font-mono);
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--accent);
     }
 
-    .shortcut-btn.copied {
+    .sc-chip.copied {
       background: var(--green-bg);
-      border-color: #C7DEC4;
+      border-color: rgba(21, 128, 61, 0.25);
       color: var(--green-fg);
     }
 
-    .shortcut-btn.copied .shortcut-cmd {
-      color: var(--green-fg);
-    }
+    .sc-chip.copied .sc-cmd { color: var(--green-fg); }
 
-    /* Bento Quick Cards */
-    .bento-cards {
+    /* Must-Send Compact Pair */
+    .must-cards {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 40px;
+      gap: 10px;
+      padding: 10px;
     }
 
-    .quick-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px 22px;
+    .must-card {
+      border-radius: 13px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--hairline);
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
-      transition: box-shadow 200ms ease, border-color 200ms ease;
-    }
-
-    .quick-card:hover {
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-      border-color: var(--border-strong);
-    }
-
-    .quick-card-head {
-      display: flex;
-      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      transition: all 220ms var(--ease-spring);
     }
 
-    .quick-card-title {
-      margin: 6px 0 0;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      line-height: 1.35;
+    .must-card:hover {
+      background: #FFFFFF;
+      border-color: var(--hairline-strong);
+      box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.12);
     }
 
-    .quick-card-body {
-      flex: 1;
-      font-size: 13.5px;
-      color: var(--text-body);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 13px 15px;
-      margin-bottom: 14px;
-    }
-
-    .quick-card-body p {
-      margin: 0 0 8px;
-    }
-
-    .quick-card-body p:last-child,
-    .quick-card-body ol:last-child,
-    .quick-card-body ul:last-child {
-      margin-bottom: 0;
-    }
-
-    .quick-card-body ol,
-    .quick-card-body ul {
-      margin: 4px 0 8px;
-      padding-left: 18px;
-    }
-
-    .quick-card-body li {
-      margin-bottom: 4px;
-    }
-
-    .quick-card-foot {
+    .must-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
-    /* Filter Status Banner */
-    .filter-status {
-      display: none;
+    .badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      margin-bottom: 24px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
       border-radius: 6px;
-      font-size: 13px;
-      color: var(--text-body);
-    }
-
-    .filter-status.visible {
-      display: flex;
-    }
-
-    .filter-status strong {
-      color: var(--text-primary);
-    }
-
-    /* Section Block */
-    .qa-section {
-      margin-bottom: 48px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 6px;
-    }
-
-    .section-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .section-num {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .section-header h2 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .section-count {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .section-tip {
-      margin: 14px 0 6px;
-      padding: 11px 14px;
-      border: 1px solid #EFE2BA;
-      background: var(--yellow-bg);
-      color: var(--yellow-fg);
-      border-radius: 6px;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    /* Editorial Accordion QA Items */
-    .qa-item {
-      border-bottom: 1px solid var(--border);
-      padding: 18px 0;
-      transition: background-color 140ms ease;
-    }
-
-    .qa-item.hidden {
-      display: none;
-    }
-
-    .qa-trigger {
-      width: 100%;
-      border: none;
-      background: transparent;
-      padding: 0;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      font-family: var(--font-sans);
-    }
-
-    .qa-q-left {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .qa-id {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      flex-shrink: 0;
-      min-width: 32px;
-    }
-
-    .qa-question {
-      font-size: 15.5px;
-      font-weight: 600;
-      color: var(--text-primary);
       line-height: 1.45;
+      white-space: nowrap;
+    }
+
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-green { background: var(--green-bg); color: var(--green-fg); }
+    .badge-red { background: var(--red-bg); color: var(--red-fg); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-fg); }
+    .badge-slate { background: var(--slate-bg); color: var(--slate-fg); }
+
+    .must-title {
+      margin: 6px 0 3px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-1);
       letter-spacing: -0.01em;
     }
 
-    .qa-toggle-icon {
-      flex-shrink: 0;
-      width: 22px;
-      height: 22px;
-      display: grid;
-      place-items: center;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 16px;
-      line-height: 1;
-      margin-top: 1px;
+    .must-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-3);
+      line-height: 1.45;
     }
 
-    .qa-body {
-      margin-top: 14px;
-      padding-left: 44px;
-    }
-
-    .qa-item.collapsed .qa-body {
-      display: none;
-    }
-
-    .answer-box {
-      position: relative;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px 18px;
-      transition: border-color 160ms ease, box-shadow 160ms ease;
-    }
-
-    .answer-box:hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
-    }
-
-    .answer-bar {
+    .must-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding-bottom: 9px;
-      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      margin-top: 2px;
     }
 
-    .answer-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.03em;
-    }
-
-    .btn-copy {
-      height: 27px;
-      padding: 0 10px;
-      border: 1px solid var(--text-primary);
-      border-radius: 4px;
-      background: var(--text-primary);
+    .btn-mini-copy {
+      flex: 1;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--ink-1);
       color: #FFFFFF;
       font-family: var(--font-sans);
       font-size: 12px;
@@ -1085,208 +775,628 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
-      transition: background-color 130ms ease, transform 120ms ease;
+      transition: all 180ms var(--ease-spring);
     }
 
-    .btn-copy:hover {
-      background: #333333;
+    .btn-mini-copy:hover { background: #333336; }
+    .btn-mini-copy:active { transform: scale(0.97); }
+    .btn-mini-copy.copied { background: var(--green-fg); }
+
+    .btn-mini-view {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 180ms var(--ease-spring);
     }
 
-    .btn-copy:active {
-      transform: scale(0.98);
+    .btn-mini-view:hover { border-color: var(--ink-1); color: var(--ink-1); }
+
+    /* Main Workspace: 3-Column Master-Detail Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: 206px minmax(310px, 410px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
     }
 
-    .answer-content {
-      font-size: 14.5px;
-      color: var(--text-body);
-      line-height: 1.72;
+    /* Left Category Column */
+    .cat-rail {
+      position: sticky;
+      top: 78px;
     }
 
-    .answer-content p {
-      margin: 0 0 10px;
+    .cat-core {
+      padding: 10px;
     }
 
-    .answer-content p:last-child,
-    .answer-content ul:last-child,
-    .answer-content ol:last-child {
-      margin-bottom: 0;
+    .cat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-4);
+      padding: 6px 10px 6px;
+      letter-spacing: 0.03em;
     }
 
-    .answer-content ul,
-    .answer-content ol {
-      margin: 6px 0 10px;
-      padding-left: 20px;
+    .cat-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
-    .answer-content li {
-      margin-bottom: 5px;
+    .cat-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: all 180ms var(--ease-spring);
+      text-align: left;
     }
 
-    .answer-content strong {
-      color: var(--text-primary);
+    .cat-btn:hover { background: var(--bg-hover); color: var(--ink-1); }
+
+    .cat-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
       font-weight: 600;
     }
 
-    .answer-content code {
+    .cat-btn.empty { opacity: 0.4; }
+
+    .cat-count {
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      padding: 1px 5px;
-      border-radius: 4px;
-      color: var(--text-primary);
-      word-break: break-word;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--ink-3);
+      flex-shrink: 0;
     }
 
-    .tip-box {
-      margin-top: 10px;
-      padding: 10px 14px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-left: 3px solid #C8B478;
-      border-radius: 6px;
-      font-size: 13px;
-      color: #5C5544;
-      line-height: 1.6;
+    .cat-btn.active .cat-count {
+      background: rgba(0, 113, 227, 0.14);
+      color: var(--accent);
     }
 
-    .tip-tag {
+    .cat-divider {
+      height: 1px;
+      background: var(--hairline);
+      margin: 8px 6px;
+    }
+
+    /* Middle Question List */
+    .list-bezel {
+      position: sticky;
+      top: 78px;
+    }
+
+    .list-core {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100dvh - 106px);
+      overflow: hidden;
+    }
+
+    .list-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .list-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .list-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-4);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q-scroll {
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .q-scroll::-webkit-scrollbar { width: 6px; }
+    .q-scroll::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.12); border-radius: 999px; }
+    .q-scroll::-webkit-scrollbar-track { background: transparent; }
+
+    .q-row {
+      position: relative;
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: var(--font-sans);
+      transition: all 180ms var(--ease-spring);
+    }
+
+    .q-row:hover {
+      background: var(--bg-hover);
+      border-color: var(--hairline);
+    }
+
+    .q-row.selected {
+      background: var(--accent-soft);
+      border-color: rgba(0, 113, 227, 0.24);
+    }
+
+    .q-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .q-row-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .q-id {
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
-      color: var(--yellow-fg);
-      background: var(--yellow-bg);
-      padding: 1px 6px;
-      border-radius: 4px;
-      margin-right: 6px;
-      display: inline-block;
-      vertical-align: 1px;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
     }
 
-    .tip-box p {
-      margin: 0 0 6px;
-      display: inline;
+    .q-row.selected .q-id { color: var(--accent); }
+
+    .q-sec-tag {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-4);
     }
 
-    .tip-box ol,
-    .tip-box ul {
-      margin: 6px 0 0;
-      padding-left: 18px;
+    .q-quick-copy {
+      opacity: 0;
+      border: 1px solid var(--hairline-strong);
+      background: #FFFFFF;
+      color: var(--ink-1);
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 160ms var(--ease-spring);
     }
 
-    /* Hide internal guidance when client-safe mode is active */
-    body.hide-internal .internal-only {
-      display: none !important;
+    .q-row:hover .q-quick-copy,
+    .q-row.selected .q-quick-copy {
+      opacity: 1;
     }
 
-    /* Tables (Section 9) */
-    .handbook-block {
-      margin-bottom: 36px;
+    .q-quick-copy:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
     }
 
-    .handbook-sub {
-      font-size: 15px;
+    .q-quick-copy.copied {
+      opacity: 1;
+      background: var(--green-fg);
+      border-color: var(--green-fg);
+      color: #FFFFFF;
+    }
+
+    .q-row-title {
+      font-size: 13.5px;
       font-weight: 600;
-      color: var(--text-primary);
-      margin: 22px 0 12px;
+      color: var(--ink-1);
+      line-height: 1.42;
+      text-wrap: pretty;
     }
 
-    .table-wrap {
-      width: 100%;
+    .q-row-preview {
+      font-size: 12px;
+      color: var(--ink-4);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Right Detail Stage */
+    .detail-bezel {
+      position: sticky;
+      top: 78px;
+    }
+
+    .detail-core {
+      padding: 28px 30px;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .detail-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.32;
+      color: var(--ink-1);
+      text-wrap: balance;
+    }
+
+    .detail-nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-canvas);
+      color: var(--ink-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 180ms var(--ease-spring);
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--hairline-strong);
+      color: var(--ink-1);
+    }
+
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Answer Script Card */
+    .script-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 22px 24px;
+      position: relative;
+    }
+
+    .script-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .script-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary-copy {
+      height: 38px;
+      padding: 0 8px 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px -6px rgba(0, 113, 227, 0.55);
+      transition: all 220ms var(--ease-spring);
+    }
+
+    .btn-primary-copy:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -6px rgba(0, 113, 227, 0.6);
+    }
+
+    .btn-primary-copy:active { transform: scale(0.97); }
+
+    .btn-primary-copy.copied {
+      background: var(--green-fg);
+      box-shadow: 0 6px 18px -6px rgba(21, 128, 61, 0.45);
+    }
+
+    .btn-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      transition: transform 220ms var(--ease-spring);
+    }
+
+    .btn-primary-copy:hover .btn-circle { transform: scale(1.08); }
+
+    .script-body {
+      font-size: 15px;
+      line-height: 1.78;
+      color: var(--ink-1);
+      max-width: 66ch;
+    }
+
+    .script-body p { margin: 0 0 12px; }
+    .script-body p:last-child,
+    .script-body ul:last-child,
+    .script-body ol:last-child { margin-bottom: 0; }
+
+    .script-body ul,
+    .script-body ol {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+    }
+
+    .script-body li { margin-bottom: 6px; }
+    .script-body strong { color: #000000; font-weight: 600; }
+
+    .script-body code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      padding: 1px 6px;
+      border-radius: 6px;
+      color: var(--ink-1);
+      word-break: break-word;
+    }
+
+    .script-body a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(0, 113, 227, 0.28);
+      word-break: break-all;
+      transition: border-color 160ms ease, color 160ms ease;
+    }
+
+    .script-body a:hover {
+      color: var(--accent-hover);
+      border-bottom-color: var(--accent-hover);
+    }
+
+    /* Internal Tip Box */
+    .tip-panel {
+      background: var(--amber-bg);
+      border: 1px solid rgba(180, 83, 9, 0.16);
+      border-radius: 14px;
+      padding: 14px 18px;
+      color: #78350F;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .tip-head {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber-fg);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tip-panel p { margin: 0 0 6px; }
+    .tip-panel p:last-child,
+    .tip-panel ol:last-child,
+    .tip-panel ul:last-child { margin-bottom: 0; }
+    .tip-panel ol, .tip-panel ul { margin: 4px 0 0; padding-left: 18px; }
+
+    .sec-alert {
+      background: var(--red-bg);
+      border: 1px solid rgba(190, 18, 60, 0.14);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--red-fg);
+      line-height: 1.55;
+    }
+
+    .detail-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-4);
+    }
+
+    /* Internal Handbook View (Matrix + Red/Black) */
+    .handbook-view {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hb-title {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink-1);
+      letter-spacing: -0.02em;
+    }
+
+    .hb-sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    .table-box {
       overflow-x: auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 13px;
       text-align: left;
     }
 
     thead th {
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-      font-size: 12px;
+      background: var(--bg-canvas);
+      color: var(--ink-3);
+      font-size: 11.5px;
       font-weight: 600;
       padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--hairline);
       white-space: nowrap;
     }
 
     tbody td {
       padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--hairline);
       vertical-align: top;
       line-height: 1.55;
+      color: var(--ink-2);
     }
 
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
+    tbody tr:last-child td { border-bottom: none; }
+    tbody td strong { color: var(--ink-1); }
     tbody td code {
       font-family: var(--font-mono);
-      font-size: 12px;
-      background: var(--bg-subtle);
-      padding: 1px 4px;
+      font-size: 11.5px;
+      background: var(--bg-canvas);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .cell-bad { color: var(--red-fg); background: #FFF8F8; }
+    .cell-good { color: var(--green-fg); background: #F6FDF8; }
+
+    /* Highlight */
+    mark.hl {
+      background: #FEF08A;
+      color: var(--ink-1);
+      padding: 0 2px;
       border-radius: 3px;
     }
 
-    .bad-cell {
-      color: var(--red-fg);
-      background: #FFF9F9;
-    }
-
-    .good-cell {
-      color: var(--green-fg);
-      background: #F9FCF9;
-    }
-
-    /* Search highlight */
-    mark.hl {
-      background: var(--yellow-bg);
-      color: var(--text-primary);
-      padding: 0 2px;
-      border-radius: 2px;
-    }
+    /* Hide internal guidance */
+    body.hide-internal .internal-only { display: none !important; }
 
     /* Empty state */
-    .empty-state {
-      display: none;
+    .empty-box {
+      padding: 56px 20px;
       text-align: center;
-      padding: 56px 24px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text-muted);
+      color: var(--ink-3);
     }
 
-    .empty-state.visible {
-      display: block;
-    }
-
-    .empty-state h3 {
+    .empty-box h3 {
       margin: 0 0 8px;
       font-size: 16px;
-      color: var(--text-primary);
+      color: var(--ink-1);
     }
 
-    /* Footer */
-    .footer {
-      margin-top: 64px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+    .empty-box p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+    }
+
+    /* Mobile inline detail (hidden on desktop) */
+    .mobile-inline { display: none; }
+
+    /* Mobile Category Rail */
+    .mobile-cats {
+      display: none;
+      overflow-x: auto;
+      gap: 6px;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile-cats::-webkit-scrollbar { display: none; }
+
+    .m-cat-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 6px 13px;
       font-size: 12.5px;
-      color: var(--text-muted);
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+
+    .m-cat-chip.active {
+      background: var(--ink-1);
+      border-color: var(--ink-1);
+      color: #FFFFFF;
     }
 
     /* Toast */
@@ -1294,268 +1404,181 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--text-primary);
+      transform: translateX(-50%) translateY(18px) scale(0.96);
+      background: rgba(29, 29, 31, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #FFFFFF;
       font-size: 13px;
-      padding: 9px 16px;
-      border-radius: 6px;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.35);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 180ms ease, transform 180ms ease;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      transition: all 240ms var(--ease-spring);
+      z-index: 90;
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
     }
 
-    /* Back to top */
-    .back-top {
-      position: fixed;
-      right: 22px;
-      bottom: 22px;
-      width: 36px;
-      height: 36px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 180ms ease, transform 180ms ease;
-      z-index: 30;
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .deck-top { grid-template-columns: 1fr; }
+      .workbench { grid-template-columns: 184px minmax(280px, 340px) minmax(0, 1fr); }
     }
 
-    .back-top.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .back-top:hover {
-      background: var(--bg-subtle);
-      border-color: var(--text-primary);
-    }
-
-    /* Responsive */
-    @media (max-width: 960px) {
-      .shell {
-        grid-template-columns: 1fr;
-        gap: 0;
-        padding: 24px 16px 80px;
+    @media (max-width: 920px) {
+      .app { padding: 12px 14px 48px; }
+      .nav-wrap { top: 8px; margin-bottom: 14px; }
+      .nav-island { border-radius: 18px; padding: 8px 10px; gap: 8px; }
+      .brand-meta, .kbd { display: none; }
+      .cat-rail, .detail-bezel { display: none; }
+      .mobile-cats { display: flex; }
+      .workbench { grid-template-columns: 1fr; }
+      .list-bezel { position: static; }
+      .list-core { max-height: none; }
+      .must-cards { grid-template-columns: 1fr; }
+      .mobile-inline {
+        display: block;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
       }
-      .sidebar {
-        display: none;
-      }
-      .mobile-rail {
-        display: flex;
-      }
-      .bento-cards {
-        grid-template-columns: 1fr;
-      }
-      .qa-body {
-        padding-left: 0;
-      }
-      .topbar-inner {
-        padding: 0 14px;
-        gap: 10px;
-      }
-      .brand-title {
-        display: none;
-      }
-      .search-wrap {
-        max-width: none;
-      }
-      .kbd-hint {
-        display: none;
-      }
-    }
-
-    @media (max-width: 560px) {
-      .btn-ghost span.btn-label {
-        display: none;
-      }
-      .hero h1 {
-        font-size: 24px;
-      }
+      .q-row:not(.selected) .mobile-inline { display: none; }
+      .q-row.selected .q-row-preview { display: none; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top">
-        <span class="brand-mark">QA</span>
-        <span class="brand-title">AI 代充客服手册</span>
-      </a>
+  <div class="app">
+    <!-- Floating Glass Island -->
+    <header class="nav-wrap">
+      <div class="nav-island">
+        <a class="brand" href="#top" id="brandHome">
+          <span class="brand-icon">QA</span>
+          <span class="brand-meta">
+            <span class="brand-name">代充应答工作台</span>
+            <span class="brand-sub" id="brandStats">64 组全场景话术</span>
+          </span>
+        </a>
 
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        </span>
-        <input
-          id="searchInput"
-          class="search-input"
-          type="search"
-          placeholder="搜索问题、报错词、场景（如：降智、401、Claude、锁区、开票、Q20）"
-          autocomplete="off"
-        />
-        <div class="search-right">
-          <button id="clearSearch" class="clear-btn" type="button" title="清空搜索">清空</button>
-          <kbd class="kbd-hint">/</kbd>
+        <div class="search-box">
+          <span class="search-ico" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="搜场景、报错或编号（降智、401、远程、家庭组、对公、Q20）"
+            autocomplete="off"
+          />
+          <div class="search-right">
+            <button id="clearBtn" class="btn-clear" type="button" aria-label="清空搜索">×</button>
+            <span class="kbd">/</span>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button id="toggleInternal" class="switch-pill active" type="button" title="关闭后隐藏所有内部技巧、定责表与红黑榜，方便对外演示">
+            <span class="switch-dot"></span>
+            <span id="internalText">内部技巧</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top Action Deck: Shortcuts + Must-Send Cards -->
+    <section class="deck-top" aria-label="快捷操作区">
+      <div class="bezel">
+        <div class="bezel-core shortcuts-core">
+          <div class="panel-head">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>高频快捷短语（单击直接复制）</span>
+            <span class="panel-hint">右键查看详情</span>
+          </div>
+          <div id="shortcutGrid" class="shortcut-grid"></div>
         </div>
       </div>
 
-      <div class="topbar-actions">
-        <button id="toggleCollapse" class="btn-ghost" type="button" title="展开或折叠全部问答">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
-          <span class="btn-label" id="collapseLabel">收起答案</span>
-        </button>
-        <button id="toggleInternal" class="btn-ghost active" type="button" title="切换是否显示内部客服技巧、定责表与红黑榜">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span class="btn-label" id="internalLabel">内部技巧：开</span>
-        </button>
+      <div class="bezel">
+        <div class="bezel-core must-cards" id="mustCards"></div>
       </div>
+    </section>
+
+    <!-- Mobile Category Rail -->
+    <nav id="mobileCats" class="mobile-cats" aria-label="移动端分类"></nav>
+
+    <!-- Main Master-Detail Workbench -->
+    <div class="workbench">
+      <!-- Left: Categories -->
+      <aside class="cat-rail" aria-label="场景分类">
+        <div class="bezel">
+          <div class="bezel-core cat-core">
+            <div class="cat-label">问答场景</div>
+            <ul id="catList" class="cat-list"></ul>
+            <div class="cat-divider internal-only"></div>
+            <div class="cat-label internal-only">内部参考</div>
+            <ul class="cat-list internal-only">
+              <li>
+                <button class="cat-btn" id="handbookNavBtn" type="button" data-cat="__handbook__">
+                  <span>定责矩阵 &amp; 红黑榜</span>
+                  <span class="cat-count">2</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Middle: Compact Question List -->
+      <section class="list-bezel" aria-label="问题清单">
+        <div class="bezel">
+          <div class="bezel-core list-core">
+            <div class="list-header">
+              <span class="list-title" id="listTitle">全部场景</span>
+              <span class="list-meta" id="listMeta">64 条</span>
+            </div>
+            <div id="qScroll" class="q-scroll"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Focused Detail Stage -->
+      <main class="detail-bezel" aria-label="话术详情工作台">
+        <div class="bezel">
+          <div id="detailCore" class="bezel-core detail-core"></div>
+        </div>
+      </main>
     </div>
-  </header>
-
-  <nav id="mobileRail" class="mobile-rail" aria-label="场景分类"></nav>
-
-  <div id="top" class="shell">
-    <aside class="sidebar" aria-label="手册目录">
-      <p class="sidebar-label">场景筛选</p>
-      <ul id="sidebarNav" class="nav-list"></ul>
-      <div class="sidebar-divider internal-only"></div>
-      <p class="sidebar-label internal-only">内部参考</p>
-      <ul class="nav-list internal-only">
-        <li>
-          <button class="nav-btn" type="button" data-jump="#sec-matrix">
-            <span>一眼定责矩阵</span>
-          </button>
-        </li>
-        <li>
-          <button class="nav-btn" type="button" data-jump="#sec-redblack">
-            <span>沟通红黑榜</span>
-          </button>
-        </li>
-      </ul>
-    </aside>
-
-    <main class="content">
-      <section class="hero">
-        <div class="hero-meta">
-          <span class="pill pill-green">正价充值口径</span>
-          <span class="pill pill-blue" id="totalBadge">63 组高频问答</span>
-          <span class="pill pill-neutral">支持一键复制纯文本</span>
-        </div>
-        <h1>AI 会员代充客服一问一答手册</h1>
-        <p class="hero-desc">
-          覆盖 ChatGPT（Plus / Pro / Codex）、Claude（Pro / Max / Claude Code）、Gemini（AI Pro / Ultra）、Cursor、Grok 全生命周期售前、发货、报错排查与售后纠纷处理。点击任意话术按钮即可复制为无 Markdown 标记的干净微信文本。
-        </p>
-      </section>
-
-      <section class="shortcut-bar" aria-label="高频快捷短语">
-        <div class="shortcut-head">
-          <div class="shortcut-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            高频快捷指令（单击直接复制话术）
-          </div>
-          <span class="shortcut-hint">按 <kbd>/</kbd> 快速搜词</span>
-        </div>
-        <div id="shortcutGrid" class="shortcut-grid"></div>
-      </section>
-
-      <section id="quickCardsSection" class="bento-cards" aria-label="置顶必发卡片"></section>
-
-      <div id="filterStatus" class="filter-status">
-        <span id="filterSummary"></span>
-        <button id="resetFilter" class="btn-ghost" type="button">重置筛选</button>
-      </div>
-
-      <div id="qaContainer"></div>
-
-      <div id="emptyState" class="empty-state">
-        <h3>没有找到匹配的话术</h3>
-        <p>试试更短的关键词，例如：负载、降智、401、Claude、锁区、开票、退款、2FA。</p>
-        <button id="emptyReset" class="btn-primary" type="button">查看全部话术</button>
-      </div>
-
-      <section id="internalHandbook" class="qa-section internal-only">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="section-num">09</span>
-            <h2>客服实战心法与避坑技巧</h2>
-            <span class="pill pill-yellow">仅内部培训参考</span>
-          </div>
-        </div>
-
-        <div id="sec-matrix" class="handbook-block">
-          <h3 class="handbook-sub">1. 一眼定责矩阵（遇到售后先判类别，不乱背锅也不错拒）</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>客户反馈现象</th>
-                  <th>常见真实原因</th>
-                  <th>质保界定</th>
-                  <th>标准处理动作</th>
-                </tr>
-              </thead>
-              <tbody id="matrixBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="sec-redblack" class="handbook-block">
-          <h3 class="handbook-sub">2. 客服沟通红黑榜（千万别踩的坑）</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>绝对不要说</th>
-                  <th>推荐改成这样说</th>
-                  <th>原因说明</th>
-                </tr>
-              </thead>
-              <tbody id="redblackBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <footer class="footer">
-        <span>AI 代充客服实战答题手册 · 本地零依赖单页版</span>
-        <span>右上角可一键关闭「内部技巧」，方便直接向客户展示屏幕</span>
-      </footer>
-    </main>
   </div>
-
-  <button id="backTop" class="back-top" type="button" aria-label="回到顶部" title="回到顶部">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-  </button>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const MANUAL_DATA = __MANUAL_DATA_JSON__;
+    const DATA = __MANUAL_DATA_JSON__;
 
     const state = {
-      activeSection: "all",
+      activeCat: "all",
       query: "",
-      allCollapsed: false,
+      selectedId: DATA.qaItems[0]?.id || null,
       showInternal: true
     };
 
     const copyMap = new Map();
-    MANUAL_DATA.quickCards.forEach(c => copyMap.set(c.id, { text: c.copyText, label: c.title }));
-    MANUAL_DATA.qaItems.forEach(q => copyMap.set(q.id, { text: q.copyText, label: q.id + " " + q.question }));
+    DATA.quickCards.forEach(c => copyMap.set(c.id, { text: c.copyText, label: c.title }));
+    DATA.qaItems.forEach(q => copyMap.set(q.id, { text: q.copyText, label: q.id + " " + q.question }));
+
+    const toneBadge = {
+      blue: "badge-blue",
+      green: "badge-green",
+      red: "badge-red",
+      amber: "badge-amber",
+      slate: "badge-slate"
+    };
 
     let toastTimer = null;
     function showToast(msg) {
@@ -1566,7 +1589,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
     }
 
-    async function copyToClipboard(text, btnEl, toastLabel) {
+    async function copyText(text, btn, label) {
       try {
         if (navigator.clipboard && window.isSecureContext) {
           await navigator.clipboard.writeText(text);
@@ -1580,26 +1603,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           document.execCommand("copy");
           document.body.removeChild(ta);
         }
-        if (btnEl) {
-          const origHtml = btnEl.dataset.origHtml || btnEl.innerHTML;
-          btnEl.dataset.origHtml = origHtml;
-          btnEl.classList.add("copied");
-          if (btnEl.classList.contains("shortcut-btn")) {
-            // keep command visible
-          } else {
-            btnEl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>已复制</span>';
+        if (btn) {
+          btn.classList.add("copied");
+          const span = btn.querySelector("[data-copy-label]");
+          if (span) {
+            if (!span.dataset.orig) span.dataset.orig = span.textContent;
+            span.textContent = "已复制";
           }
-          clearTimeout(btnEl._copyTimer);
-          btnEl._copyTimer = setTimeout(() => {
-            btnEl.classList.remove("copied");
-            if (!btnEl.classList.contains("shortcut-btn")) {
-              btnEl.innerHTML = origHtml;
-            }
+          clearTimeout(btn._t);
+          btn._t = setTimeout(() => {
+            btn.classList.remove("copied");
+            if (span && span.dataset.orig) span.textContent = span.dataset.orig;
           }, 1400);
         }
-        showToast("已复制话术：" + toastLabel);
-      } catch (err) {
-        showToast("复制失败，请手动选中文本复制");
+        showToast("已复制：" + label);
+      } catch (e) {
+        showToast("复制失败，请手动选中复制");
       }
     }
 
@@ -1607,276 +1626,463 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
-    function highlightText(htmlStr, query) {
+    function highlight(htmlStr, query) {
       if (!query) return htmlStr;
-      const tokens = query.trim().split(/\s+/).filter(Boolean);
-      if (!tokens.length) return htmlStr;
-      const pattern = new RegExp("(" + tokens.map(escapeRegex).join("|") + ")", "gi");
-      // 仅替换 HTML 标签之外的纯文本
-      return htmlStr.replace(/(<[^>]+>)|([^<]+)/g, (match, tag, text) => {
-        if (tag) return tag;
-        return text.replace(pattern, '<mark class="hl">$1</mark>');
-      });
+      const toks = query.trim().split(/\s+/).filter(Boolean);
+      if (!toks.length) return htmlStr;
+      const re = new RegExp("(" + toks.map(escapeRegex).join("|") + ")", "gi");
+      return htmlStr.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) =>
+        tag ? tag : txt.replace(re, '<mark class="hl">$1</mark>')
+      );
+    }
+
+    function matches(item, query) {
+      if (!query) return true;
+      const toks = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      return toks.every(t => item.searchIndex.includes(t));
+    }
+
+    function getFilteredItems() {
+      const q = state.query.trim();
+      const matched = DATA.qaItems.filter(it => matches(it, q));
+      if (state.activeCat === "all" || state.activeCat === "__handbook__") return matched;
+      return matched.filter(it => it.sectionId === state.activeCat);
     }
 
     function renderShortcuts() {
       const grid = document.getElementById("shortcutGrid");
-      grid.innerHTML = MANUAL_DATA.shortcuts.map(sc => `
-        <button class="shortcut-btn" type="button" data-shortcut="${sc.target || ""}" title="点击直接复制：${sc.detail.replace(/"/g, "&quot;")}">
-          <span class="shortcut-cmd">${sc.cmd}</span>
-          <span>${sc.desc}</span>
+      grid.innerHTML = DATA.shortcuts.map(s => `
+        <button class="sc-chip" type="button" data-target="${s.target || ""}" title="单击直接复制：${s.detail.replace(/"/g, "&quot;")}">
+          <span class="sc-cmd">${s.cmd}</span>
+          <span>${s.desc}</span>
         </button>
       `).join("");
 
-      grid.querySelectorAll(".shortcut-btn").forEach(btn => {
+      grid.querySelectorAll(".sc-chip").forEach(btn => {
         btn.addEventListener("click", () => {
-          const target = btn.dataset.shortcut;
-          const entry = copyMap.get(target);
-          if (entry) {
-            copyToClipboard(entry.text, btn, btn.querySelector(".shortcut-cmd").textContent);
+          const id = btn.dataset.target;
+          const entry = copyMap.get(id);
+          if (entry) copyText(entry.text, btn, btn.querySelector(".sc-cmd").textContent);
+        });
+        btn.addEventListener("contextmenu", e => {
+          e.preventDefault();
+          const id = btn.dataset.target;
+          if (id) jumpToItem(id);
+        });
+      });
+    }
+
+    function renderMustCards() {
+      const wrap = document.getElementById("mustCards");
+      wrap.innerHTML = DATA.quickCards.map(c => `
+        <div class="must-card">
+          <div>
+            <div class="must-top">
+              <span class="badge ${c.id === "card-a" ? "badge-red" : "badge-green"}">${c.badge}</span>
+              <span class="kbd">${c.code}</span>
+            </div>
+            <h2 class="must-title">${c.title}</h2>
+            <p class="must-desc">${c.subtitle}</p>
+          </div>
+          <div class="must-actions">
+            <button class="btn-mini-copy" type="button" data-card-copy="${c.id}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span data-copy-label>一键复制</span>
+            </button>
+            <button class="btn-mini-view" type="button" data-card-view="${c.id}">看全文</button>
+          </div>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("[data-card-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const entry = copyMap.get(btn.dataset.cardCopy);
+          if (entry) copyText(entry.text, btn, entry.label);
+        });
+      });
+
+      wrap.querySelectorAll("[data-card-view]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedId = btn.dataset.cardView;
+          if (state.activeCat === "__handbook__") state.activeCat = "all";
+          render();
+          if (window.innerWidth <= 920) {
+            showToast("请点右侧「一键复制」或横屏查看全文");
           }
         });
       });
     }
 
-    function renderQuickCards() {
-      const wrap = document.getElementById("quickCardsSection");
-      wrap.innerHTML = MANUAL_DATA.quickCards.map(c => `
-        <article class="quick-card" id="${c.id}">
-          <div class="quick-card-head">
-            <div>
-              <span class="pill ${c.id === 'card-a' ? 'pill-red' : 'pill-green'}">${c.badge}</span>
-              <h2 class="quick-card-title">${c.title}</h2>
-            </div>
-            <kbd>${c.code}</kbd>
-          </div>
-          <div class="quick-card-body">${c.html}</div>
-          <div class="quick-card-foot">
-            <span style="font-size:12px;color:var(--text-muted)">建议直接存为客服快捷回复</span>
-            <button class="btn-primary" type="button" data-copy-id="${c.id}">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span>一键复制</span>
-            </button>
-          </div>
-        </article>
-      `).join("");
-
-      wrap.querySelectorAll("[data-copy-id]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const entry = copyMap.get(btn.dataset.copyId);
-          if (entry) copyToClipboard(entry.text, btn, entry.label);
-        });
-      });
+    function jumpToItem(id) {
+      state.query = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearBtn").classList.remove("visible");
+      state.activeCat = "all";
+      state.selectedId = id;
+      render();
+      const row = document.querySelector(`.q-row[data-qid="${id}"]`);
+      if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function renderHandbookTables() {
-      const badgeClass = {
-        pass: "pill-green",
-        deny: "pill-red",
-        check: "pill-yellow",
-        neutral: "pill-neutral"
-      };
-      document.getElementById("matrixBody").innerHTML = MANUAL_DATA.matrixRows.map(r => `
-        <tr>
-          <td><strong>${r.symptom}</strong></td>
-          <td>${r.cause}</td>
-          <td><span class="pill ${badgeClass[r.statusType] || 'pill-neutral'}">${r.statusLabel}</span></td>
-          <td>${r.action}</td>
-        </tr>
-      `).join("");
+    function renderCategories() {
+      const q = state.query.trim();
+      const allMatched = DATA.qaItems.filter(it => matches(it, q));
+      const counts = {};
+      DATA.sections.forEach(s => { counts[s.id] = 0; });
+      allMatched.forEach(it => { counts[it.sectionId]++; });
 
-      document.getElementById("redblackBody").innerHTML = MANUAL_DATA.redblackRows.map(r => `
-        <tr>
-          <td class="bad-cell">${r.bad}</td>
-          <td class="good-cell">${r.good}</td>
-          <td>${r.reason}</td>
-        </tr>
-      `).join("");
-    }
-
-    function matchesQuery(item, query) {
-      if (!query) return true;
-      const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      return tokens.every(tok => item.searchIndex.includes(tok));
-    }
-
-    function renderNav(sectionCounts, totalMatches) {
-      const sidebar = document.getElementById("sidebarNav");
-      const mobile = document.getElementById("mobileRail");
-
-      const allItems = [
-        { id: "all", label: "全部场景", count: totalMatches },
-        ...MANUAL_DATA.sections.map((s, i) => ({
-          id: s.id,
-          label: `${String(i + 1).padStart(2, "0")} ${s.shortName}`,
-          count: sectionCounts[s.id] || 0
-        }))
+      const items = [
+        { id: "all", label: "全部场景", count: allMatched.length },
+        ...DATA.sections.map(s => ({ id: s.id, label: s.shortName, count: counts[s.id] || 0 }))
       ];
 
-      sidebar.innerHTML = allItems.map(item => `
+      document.getElementById("catList").innerHTML = items.map(it => `
         <li>
           <button
-            class="nav-btn ${state.activeSection === item.id ? "active" : ""} ${item.count === 0 && item.id !== "all" ? "muted" : ""}"
+            class="cat-btn ${state.activeCat === it.id ? "active" : ""} ${it.count === 0 && it.id !== "all" ? "empty" : ""}"
             type="button"
-            data-section="${item.id}"
+            data-cat="${it.id}"
           >
-            <span>${item.label}</span>
-            <span class="nav-count">${item.count}</span>
+            <span>${it.label}</span>
+            <span class="cat-count">${it.count}</span>
           </button>
         </li>
       `).join("");
 
-      mobile.innerHTML = allItems.map(item => `
-        <button
-          class="rail-chip ${state.activeSection === item.id ? "active" : ""}"
-          type="button"
-          data-section="${item.id}"
-        >${item.label} (${item.count})</button>
+      const hbBtn = document.getElementById("handbookNavBtn");
+      hbBtn.classList.toggle("active", state.activeCat === "__handbook__");
+
+      const mobileCats = [
+        ...items,
+        ...(state.showInternal ? [{ id: "__handbook__", label: "定责 & 红黑榜", count: 2 }] : [])
+      ];
+      document.getElementById("mobileCats").innerHTML = mobileCats.map(it => `
+        <button class="m-cat-chip ${state.activeCat === it.id ? "active" : ""}" type="button" data-cat="${it.id}">
+          ${it.label} · ${it.count}
+        </button>
       `).join("");
 
-      document.querySelectorAll("[data-section]").forEach(btn => {
+      document.querySelectorAll("[data-cat]").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.activeSection = btn.dataset.section;
-          render();
-          if (state.activeSection !== "all") {
-            const target = document.getElementById(state.activeSection);
-            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-          } else {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+          state.activeCat = btn.dataset.cat;
+          if (state.activeCat !== "__handbook__") {
+            const list = getFilteredItems();
+            if (list.length && !list.some(x => x.id === state.selectedId)) {
+              state.selectedId = list[0].id;
+            }
           }
+          render();
         });
       });
     }
 
-    function render() {
-      const query = state.query.trim();
-      const matchedItems = MANUAL_DATA.qaItems.filter(item => matchesQuery(item, query));
+    function renderHandbookHTML() {
+      const statusBadge = {
+        pass: "badge-green",
+        deny: "badge-red",
+        check: "badge-amber",
+        neutral: "badge-slate"
+      };
+      return `
+        <div class="handbook-view">
+          <div id="hb-matrix">
+            <span class="badge badge-amber" style="margin-bottom:10px">仅内部客服参考</span>
+            <h2 class="hb-title">一眼定责矩阵</h2>
+            <p class="hb-sub">遇到售后先判归属类别，不乱背锅也不错拒。</p>
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>客户反馈现象</th>
+                    <th>常见真实原因</th>
+                    <th>质保界定</th>
+                    <th>标准处理动作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${DATA.matrixRows.map(r => `
+                    <tr>
+                      <td><strong>${r.symptom}</strong></td>
+                      <td>${r.cause}</td>
+                      <td><span class="badge ${statusBadge[r.statusType] || 'badge-slate'}">${r.statusLabel}</span></td>
+                      <td>${r.action}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
 
-      const sectionCounts = {};
-      MANUAL_DATA.sections.forEach(s => { sectionCounts[s.id] = 0; });
-      matchedItems.forEach(item => { sectionCounts[item.sectionId]++; });
+          <div id="hb-redblack">
+            <h2 class="hb-title">客服沟通红黑榜</h2>
+            <p class="hb-sub">踩雷词直接拉爆纠纷率，统一按推荐口径回复。</p>
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>绝对不要说</th>
+                    <th>推荐改成这样说</th>
+                    <th>原因说明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${DATA.redblackRows.map(r => `
+                    <tr>
+                      <td class="cell-bad">${r.bad}</td>
+                      <td class="cell-good">${r.good}</td>
+                      <td>${r.reason}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
-      renderNav(sectionCounts, matchedItems.length);
+    function renderListAndDetail() {
+      const listEl = document.getElementById("qScroll");
+      const detailEl = document.getElementById("detailCore");
+      const listTitle = document.getElementById("listTitle");
+      const listMeta = document.getElementById("listMeta");
+      const q = state.query.trim();
 
-      // Show/hide quick cards when searching
-      const quickSec = document.getElementById("quickCardsSection");
-      quickSec.style.display = (query || state.activeSection !== "all") ? "none" : "grid";
-
-      const visibleSections = MANUAL_DATA.sections.filter(s => {
-        if (state.activeSection !== "all" && s.id !== state.activeSection) return false;
-        return (sectionCounts[s.id] || 0) > 0;
-      });
-
-      const container = document.getElementById("qaContainer");
-      const empty = document.getElementById("emptyState");
-      const filterStatus = document.getElementById("filterStatus");
-      const filterSummary = document.getElementById("filterSummary");
-
-      const visibleCount = visibleSections.reduce((acc, s) => acc + sectionCounts[s.id], 0);
-
-      if (query || state.activeSection !== "all") {
-        filterStatus.classList.add("visible");
-        const secObj = MANUAL_DATA.sections.find(s => s.id === state.activeSection);
-        const parts = [];
-        if (secObj) parts.push(`分类「${secObj.shortName}」`);
-        if (query) parts.push(`关键词「${query}」`);
-        filterSummary.innerHTML = `当前筛选：<strong>${parts.join(" + ")}</strong>，共找到 <strong>${visibleCount}</strong> 条问答`;
-      } else {
-        filterStatus.classList.remove("visible");
-      }
-
-      if (visibleSections.length === 0) {
-        container.innerHTML = "";
-        empty.classList.add("visible");
+      if (state.activeCat === "__handbook__") {
+        listTitle.textContent = "内部心法";
+        listMeta.textContent = "2 项";
+        listEl.innerHTML = `
+          <div class="q-row selected" data-hb-jump="hb-matrix" role="button" tabindex="0">
+            <div class="q-row-top"><span class="q-id">01</span><span class="q-sec-tag">售后判定</span></div>
+            <div class="q-row-title">一眼定责矩阵</div>
+            <div class="q-row-preview">区分掉订阅、封号、主动退款资金到账与网络问题</div>
+          </div>
+          <div class="q-row" data-hb-jump="hb-redblack" role="button" tabindex="0">
+            <div class="q-row-top"><span class="q-id">02</span><span class="q-sec-tag">话术规范</span></div>
+            <div class="q-row-title">客服沟通红黑榜</div>
+            <div class="q-row-preview">禁止承诺绝对不封号、禁止甩锅语气与合规边界</div>
+          </div>
+          <div class="mobile-inline" style="padding:12px 4px">${renderHandbookHTML()}</div>
+        `;
+        detailEl.innerHTML = renderHandbookHTML();
+        listEl.querySelectorAll("[data-hb-jump]").forEach(row => {
+          row.addEventListener("click", () => {
+            listEl.querySelectorAll("[data-hb-jump]").forEach(r => r.classList.remove("selected"));
+            row.classList.add("selected");
+            const target = document.getElementById(row.dataset.hbJump);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
         return;
       }
 
-      empty.classList.remove("visible");
+      const items = getFilteredItems();
+      const secObj = DATA.sections.find(s => s.id === state.activeCat);
+      listTitle.textContent = secObj ? secObj.shortName : (q ? "搜索结果" : "全部场景");
+      listMeta.textContent = items.length + " 条";
 
-      container.innerHTML = visibleSections.map((sec, idx) => {
-        const secNumIndex = MANUAL_DATA.sections.findIndex(s => s.id === sec.id) + 1;
-        const items = matchedItems.filter(it => it.sectionId === sec.id);
+      const isQuickCardSelected = DATA.quickCards.some(c => c.id === state.selectedId);
+      if (!isQuickCardSelected && items.length && !items.some(it => it.id === state.selectedId)) {
+        state.selectedId = items[0].id;
+      }
+
+      if (!items.length) {
+        listEl.innerHTML = `
+          <div class="empty-box">
+            <h3>没找到匹配的话术</h3>
+            <p>试试更短的关键词，如：负载、降智、401、远程、家庭组、对公、自退</p>
+            <button class="btn-mini-view" id="resetEmpty" type="button">查看全部话术</button>
+          </div>
+        `;
+        listEl.querySelector("#resetEmpty").addEventListener("click", () => {
+          state.query = "";
+          state.activeCat = "all";
+          document.getElementById("searchInput").value = "";
+          document.getElementById("clearBtn").classList.remove("visible");
+          render();
+        });
+        detailEl.innerHTML = `
+          <div class="empty-box" style="margin:auto">
+            <h3>暂无选中话术</h3>
+            <p>清空搜索关键词即可回到全部 ${DATA.qaItems.length} 组客服问答。</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map(it => {
+        const isSel = it.id === state.selectedId;
         return `
-          <section class="qa-section" id="${sec.id}">
-            <div class="section-header">
-              <div class="section-title-group">
-                <span class="section-num">${String(secNumIndex).padStart(2, "0")}</span>
-                <h2>${sec.title}</h2>
-                <span class="pill pill-${sec.tone}">${sec.shortName}</span>
+          <div class="q-row ${isSel ? "selected" : ""}" data-qid="${it.id}" role="button" tabindex="0">
+            <div class="q-row-top">
+              <div class="q-row-tags">
+                <span class="q-id">${it.id}</span>
+                <span class="q-sec-tag">${it.sectionShort}</span>
               </div>
-              <span class="section-count">${items.length} 条</span>
+              <button class="q-quick-copy" type="button" data-quick-copy="${it.id}">
+                <span data-copy-label>复制</span>
+              </button>
             </div>
-            ${sec.tip ? `<div class="section-tip internal-only"><strong>内部提示：</strong>${sec.tip}</div>` : ""}
-            <div class="qa-list">
-              ${items.map(it => `
-                <article class="qa-item ${state.allCollapsed && !query ? "collapsed" : ""}" id="${it.id}">
-                  <button class="qa-trigger" type="button" aria-expanded="${!(state.allCollapsed && !query)}">
-                    <span class="qa-q-left">
-                      <span class="qa-id">${it.id}</span>
-                      <span class="qa-question">${highlightText(it.question, query)}</span>
-                    </span>
-                    <span class="qa-toggle-icon" aria-hidden="true">${state.allCollapsed && !query ? "+" : "−"}</span>
-                  </button>
-                  <div class="qa-body">
-                    <div class="answer-box">
-                      <div class="answer-bar">
-                        <span class="answer-label">可直接发送给客户</span>
-                        <button class="btn-copy" type="button" data-copy-id="${it.id}">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                          <span>复制话术</span>
-                        </button>
-                      </div>
-                      <div class="answer-content">${highlightText(it.answerHtml, query)}</div>
-                    </div>
-                    ${it.tipHtml ? `
-                      <div class="tip-box internal-only">
-                        <span class="tip-tag">内部技巧</span>
-                        ${highlightText(it.tipHtml, query)}
-                      </div>
-                    ` : ""}
-                  </div>
-                </article>
-              `).join("")}
+            <div class="q-row-title">${highlight(it.question, q)}</div>
+            <div class="q-row-preview">${highlight(it.preview, q)}</div>
+
+            <!-- Mobile inline expanded content -->
+            <div class="mobile-inline">
+              <div class="script-card" style="padding:14px 16px;margin-bottom:10px">
+                <div class="script-body" style="font-size:14px">${highlight(it.answerHtml, q)}</div>
+              </div>
+              ${it.tipHtml ? `<div class="tip-panel internal-only" style="margin-bottom:10px"><div class="tip-head">内部技巧</div>${it.tipHtml}</div>` : ""}
+              <button class="btn-primary-copy" style="width:100%;justify-content:center" type="button" data-quick-copy="${it.id}">
+                <span data-copy-label>一键复制发送给客户</span>
+              </button>
             </div>
-          </section>
+          </div>
         `;
       }).join("");
 
-      // Bind accordions & copy buttons
-      container.querySelectorAll(".qa-trigger").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const item = btn.closest(".qa-item");
-          const collapsed = item.classList.toggle("collapsed");
-          btn.setAttribute("aria-expanded", String(!collapsed));
-          btn.querySelector(".qa-toggle-icon").textContent = collapsed ? "+" : "−";
+      listEl.querySelectorAll(".q-row").forEach(row => {
+        row.addEventListener("click", e => {
+          if (e.target.closest("[data-quick-copy]")) return;
+          state.selectedId = row.dataset.qid;
+          renderListAndDetail();
         });
       });
 
-      container.querySelectorAll("[data-copy-id]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const entry = copyMap.get(btn.dataset.copyId);
-          if (entry) copyToClipboard(entry.text, btn, entry.label);
+      listEl.querySelectorAll("[data-quick-copy]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const entry = copyMap.get(btn.dataset.quickCopy);
+          if (entry) copyText(entry.text, btn, entry.label);
         });
       });
+
+      // Render Right Detail Stage
+      if (isQuickCardSelected) {
+        const card = DATA.quickCards.find(c => c.id === state.selectedId);
+        detailEl.innerHTML = `
+          <div class="detail-top">
+            <div>
+              <div class="detail-eyebrow">
+                <span class="badge ${card.id === "card-a" ? "badge-red" : "badge-green"}">${card.badge}</span>
+                <span class="kbd">${card.code}</span>
+              </div>
+              <h1 class="detail-title">${card.title}</h1>
+            </div>
+          </div>
+          <div class="script-card">
+            <div class="script-head">
+              <span class="script-label">直接发送给客户的完整文案</span>
+              <button class="btn-primary-copy" type="button" id="stageCopyBtn">
+                <span data-copy-label>一键复制话术</span>
+                <span class="btn-circle">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                </span>
+              </button>
+            </div>
+            <div class="script-body">${card.html}</div>
+          </div>
+          <div class="detail-foot">
+            <span>建议在微信 / 企业微信中设为快捷短语 ${card.code}</span>
+            <span>自动输出干净纯文本</span>
+          </div>
+        `;
+        detailEl.querySelector("#stageCopyBtn").addEventListener("click", function () {
+          copyText(card.copyText, this, card.title);
+        });
+        return;
+      }
+
+      const curIdx = items.findIndex(it => it.id === state.selectedId);
+      const cur = items[curIdx] || items[0];
+      const prevItem = curIdx > 0 ? items[curIdx - 1] : null;
+      const nextItem = curIdx < items.length - 1 ? items[curIdx + 1] : null;
+
+      detailEl.innerHTML = `
+        <div class="detail-top">
+          <div>
+            <div class="detail-eyebrow">
+              <span class="badge ${toneBadge[cur.tone] || "badge-slate"}">${cur.sectionShort}</span>
+              <span class="kbd">${cur.id}</span>
+            </div>
+            <h1 class="detail-title">${highlight(cur.question, q)}</h1>
+          </div>
+          <div class="detail-nav-btns">
+            <button class="icon-btn" id="prevBtn" type="button" title="上一条 (↑)" ${prevItem ? "" : "disabled"}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <button class="icon-btn" id="nextBtn" type="button" title="下一条 (↓)" ${nextItem ? "" : "disabled"}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        ${cur.secTip ? `<div class="sec-alert internal-only"><strong>专题提醒：</strong>${cur.secTip}</div>` : ""}
+
+        <div class="script-card">
+          <div class="script-head">
+            <span class="script-label">可直接发送给客户</span>
+            <button class="btn-primary-copy" type="button" id="stageCopyBtn">
+              <span data-copy-label>复制话术</span>
+              <span class="btn-circle">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              </span>
+            </button>
+          </div>
+          <div class="script-body">${highlight(cur.answerHtml, q)}</div>
+        </div>
+
+        ${cur.tipHtml ? `
+          <div class="tip-panel internal-only">
+            <div class="tip-head">客服内部技巧（不要发给客户）</div>
+            ${highlight(cur.tipHtml, q)}
+          </div>
+        ` : ""}
+
+        <div class="detail-foot">
+          <span>支持键盘 <span class="kbd">↑</span> <span class="kbd">↓</span> 切换条目 · <span class="kbd">/</span> 快速搜词</span>
+          <span>${curIdx + 1} / ${items.length}</span>
+        </div>
+      `;
+
+      detailEl.querySelector("#stageCopyBtn").addEventListener("click", function () {
+        copyText(cur.copyText, this, cur.id + " " + cur.question);
+      });
+
+      if (prevItem) {
+        detailEl.querySelector("#prevBtn").addEventListener("click", () => {
+          state.selectedId = prevItem.id;
+          renderListAndDetail();
+          const row = document.querySelector(`.q-row[data-qid="${prevItem.id}"]`);
+          if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+      if (nextItem) {
+        detailEl.querySelector("#nextBtn").addEventListener("click", () => {
+          state.selectedId = nextItem.id;
+          renderListAndDetail();
+          const row = document.querySelector(`.q-row[data-qid="${nextItem.id}"]`);
+          if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
     }
 
-    // Bind global controls
+    function render() {
+      renderCategories();
+      renderListAndDetail();
+    }
+
+    // Bind controls
     const searchInput = document.getElementById("searchInput");
-    const clearBtn = document.getElementById("clearSearch");
+    const clearBtn = document.getElementById("clearBtn");
 
     searchInput.addEventListener("input", () => {
       state.query = searchInput.value;
       clearBtn.classList.toggle("visible", state.query.length > 0);
+      if (state.activeCat === "__handbook__" && state.query.trim()) {
+        state.activeCat = "all";
+      }
       render();
     });
-
-    function resetAllFilters() {
-      state.query = "";
-      state.activeSection = "all";
-      searchInput.value = "";
-      clearBtn.classList.remove("visible");
-      render();
-    }
 
     clearBtn.addEventListener("click", () => {
       state.query = "";
@@ -1886,38 +2092,38 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       render();
     });
 
-    document.getElementById("resetFilter").addEventListener("click", resetAllFilters);
-    document.getElementById("emptyReset").addEventListener("click", resetAllFilters);
-
-    document.getElementById("toggleCollapse").addEventListener("click", () => {
-      state.allCollapsed = !state.allCollapsed;
-      document.getElementById("collapseLabel").textContent = state.allCollapsed ? "展开答案" : "收起答案";
+    document.getElementById("brandHome").addEventListener("click", e => {
+      e.preventDefault();
+      state.query = "";
+      state.activeCat = "all";
+      state.selectedId = DATA.qaItems[0]?.id || null;
+      searchInput.value = "";
+      clearBtn.classList.remove("visible");
       render();
     });
 
-    const toggleInternalBtn = document.getElementById("toggleInternal");
-    toggleInternalBtn.addEventListener("click", () => {
+    const toggleInternal = document.getElementById("toggleInternal");
+    toggleInternal.addEventListener("click", () => {
       state.showInternal = !state.showInternal;
       document.body.classList.toggle("hide-internal", !state.showInternal);
-      toggleInternalBtn.classList.toggle("active", state.showInternal);
-      document.getElementById("internalLabel").textContent = state.showInternal ? "内部技巧：开" : "内部技巧：关";
-      showToast(state.showInternal ? "已显示内部客服技巧与定责表" : "已隐藏内部技巧（适合对外展示）");
+      toggleInternal.classList.toggle("active", state.showInternal);
+      if (!state.showInternal && state.activeCat === "__handbook__") {
+        state.activeCat = "all";
+      }
+      render();
+      showToast(state.showInternal ? "已开启内部技巧视图" : "已隐藏内部技巧（可安心向客户展示）");
     });
 
-    document.querySelectorAll("[data-jump]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const el = document.querySelector(btn.dataset.jump);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    });
-
-    // Keyboard shortcuts: / or Cmd/Ctrl+K focuses search, Esc clears
+    // Keyboard workflow
     document.addEventListener("keydown", e => {
-      if ((e.key === "/" && document.activeElement !== searchInput) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
+      const inInput = document.activeElement === searchInput;
+      if ((e.key === "/" && !inInput) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
         e.preventDefault();
         searchInput.focus();
         searchInput.select();
-      } else if (e.key === "Escape" && document.activeElement === searchInput) {
+        return;
+      }
+      if (e.key === "Escape" && inInput) {
         if (searchInput.value) {
           state.query = "";
           searchInput.value = "";
@@ -1926,25 +2132,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         } else {
           searchInput.blur();
         }
+        return;
+      }
+      if (!inInput && (e.key === "ArrowDown" || e.key === "ArrowUp") && state.activeCat !== "__handbook__") {
+        const items = getFilteredItems();
+        if (!items.length) return;
+        e.preventDefault();
+        const idx = items.findIndex(it => it.id === state.selectedId);
+        const nextIdx = e.key === "ArrowDown"
+          ? Math.min(items.length - 1, idx + 1)
+          : Math.max(0, idx - 1);
+        state.selectedId = items[nextIdx].id;
+        renderListAndDetail();
+        const row = document.querySelector(`.q-row[data-qid="${state.selectedId}"]`);
+        if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     });
 
-    // Back to top visibility via IntersectionObserver on hero
-    const backTop = document.getElementById("backTop");
-    const heroEl = document.querySelector(".hero");
-    if ("IntersectionObserver" in window && heroEl) {
-      const io = new IntersectionObserver(entries => {
-        backTop.classList.toggle("visible", !entries[0].isIntersecting);
-      }, { threshold: 0 });
-      io.observe(heroEl);
-    }
-    backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-
     // Init
-    document.getElementById("totalBadge").textContent = MANUAL_DATA.qaItems.length + " 组高频问答";
+    document.getElementById("brandStats").textContent = DATA.qaItems.length + " 组全场景话术";
     renderShortcuts();
-    renderQuickCards();
-    renderHandbookTables();
+    renderMustCards();
     render();
   </script>
 </body>
@@ -1962,9 +2170,7 @@ def main():
     assert len(data["redblackRows"]) >= 5, f"Expected redblackRows, got {len(data['redblackRows'])}"
     assert len(data["shortcuts"]) >= 10, f"Expected shortcuts, got {len(data['shortcuts'])}"
 
-    json_str = json.dumps(data, ensure_ascii=False)
-    # 防止 </script> 意外闭合标签
-    json_str = json_str.replace("</script>", "<\\/script>")
+    json_str = json.dumps(data, ensure_ascii=False).replace("</script>", "<\\/script>")
     final_html = HTML_TEMPLATE.replace("__MANUAL_DATA_JSON__", json_str)
     OUT_PATH.write_text(final_html, encoding="utf-8")
     print(
