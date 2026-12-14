@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """
-将 AI代充客服一问一答手册.md 构建为单文件零依赖现代客服工作台网页 index.html。
+将 AI代充客服一问一答手册.md 构建为单文件零依赖 Liquid Glass 液态玻璃客服应答工作台 index.html。
+复刻 open-motion/21-liquid-glass-widgets 的核心材质与物理微交互：
+- SVG #lg-glass Metaball 粘滞液桥滤镜（搜索胶囊吐热词标签 + 右上角工具菜单液态流下）
+- CSS .glass 厚玻璃四层光影（1.25px 白色高光外缘 + 内缘折射压暗 + 远投影 + 1px 接触阴影）
+- 真实欠阻尼弹簧曲线（spring 11% 过冲 / soft 5% 过冲）驱动列表与分类滑动高亮块
+- 随场景动态染色的环境光晕 (.halo) 与彩色玻璃投影
+- 切题瞬间的微沉回弹动效与液态叠卡必发话术
 """
 
 import html
@@ -22,7 +28,7 @@ def strip_md_for_copy(text: str) -> str:
     return t
 
 
-def make_preview(text: str, limit: int = 56) -> str:
+def make_preview(text: str, limit: int = 54) -> str:
     """生成单行精炼摘要，供问题列表快速扫读。"""
     clean = re.sub(r"\s+", " ", text).strip()
     return clean if len(clean) <= limit else clean[:limit].rstrip("，。、：； ") + "…"
@@ -109,6 +115,7 @@ def parse_markdown(md: str) -> dict:
             "id": f"card-{code.lower()}",
             "code": f"/{'须知' if code == 'A' else '结单'}",
             "badge": "成交前留底" if code == "A" else "发货后必发",
+            "color": "#ff3b30" if code == "A" else "#34c759",
             "title": clean_title,
             "subtitle": "新客成交前必发，提前同步质保边界" if code == "A" else "充完随手发出，附网络与防封提醒",
             "copyText": body,
@@ -116,7 +123,7 @@ def parse_markdown(md: str) -> dict:
             "html": render_block_md(body),
         })
 
-    # 2. 切分二级标题（一～九）
+    # 2. 切分二级标题（一～八）
     sec_pattern = re.compile(r"^## ([一二三四五六七八九])、([^\n]+)$", re.M)
     sec_matches = list(sec_pattern.finditer(md))
 
@@ -126,14 +133,15 @@ def parse_markdown(md: str) -> dict:
     redblack_rows = []
     shortcut_items = []
 
+    # 每个场景对应的液态玻璃环境光晕主题色（对齐 Demo 04 取色器色板）
     color_map = {
-        "一": "blue",
-        "二": "blue",
-        "三": "green",
-        "四": "red",
-        "五": "amber",
-        "六": "amber",
-        "七": "red",
+        "一": ("blue", "#0a84ff"),
+        "二": ("blue", "#0a84ff"),
+        "三": ("green", "#34c759"),
+        "四": ("red", "#f0185a"),
+        "五": ("amber", "#ff9500"),
+        "六": ("purple", "#b04fdc"),
+        "七": ("red", "#ff3b30"),
     }
 
     short_names = {
@@ -236,6 +244,7 @@ def parse_markdown(md: str) -> dict:
             continue
 
         sec_id = f"sec-{idx + 1}"
+        tone, hex_color = color_map.get(cn_num, ("blue", "#0a84ff"))
         sec_tip = ""
         first_q = re.search(r"^### Q\d+：", body, re.M)
         preamble = body[:first_q.start()].strip() if first_q else ""
@@ -249,7 +258,8 @@ def parse_markdown(md: str) -> dict:
             "num": cn_num,
             "title": sec_title,
             "shortName": short_names.get(cn_num, sec_title),
-            "tone": color_map.get(cn_num, "slate"),
+            "tone": tone,
+            "accent": hex_color,
             "tip": sec_tip,
         })
 
@@ -296,9 +306,10 @@ def parse_markdown(md: str) -> dict:
                 "sectionId": sec_id,
                 "sectionTitle": sec_title,
                 "sectionShort": short_names.get(cn_num, sec_title),
-                "tone": color_map.get(cn_num, "slate"),
+                "tone": tone,
+                "accent": hex_color,
                 "question": q_title,
-                "preview": make_preview(copy_text, 54),
+                "preview": make_preview(copy_text, 50),
                 "answerHtml": render_block_md(ans_md),
                 "copyText": copy_text,
                 "tipHtml": render_block_md(tip_md) if tip_md else "",
@@ -321,44 +332,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 代充客服应答工作台</title>
-  <meta name="description" content="ChatGPT、Claude、Gemini 全场景客服一问一答话术库，支持极速检索与一键复制。" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071E3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='-apple-system,sans-serif' font-size='26' font-weight='700'%3EQA%3C/text%3E%3C/svg%3E" />
+  <title>AI 代充客服应答工作台 · Liquid Glass</title>
+  <meta name="description" content="ChatGPT、Claude、Gemini 全场景客服一问一答话术库，Liquid Glass 液态玻璃交互体验。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230a84ff'/%3E%3Ccircle cx='32' cy='32' r='12' fill='white' fill-opacity='0.92'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-canvas: #F5F5F7;
-      --bg-shell: rgba(255, 255, 255, 0.72);
-      --bg-card: #FFFFFF;
-      --bg-muted: #F0F1F4;
-      --bg-hover: #F6F7FA;
+      --ink: #16181d;
+      --ink-2: #3c4049;
+      --muted: #8a8f99;
+      --blue: #0a84ff;
+      --red: #ff3b30;
+      --green: #34c759;
+      --amber: #ff9500;
+      --purple: #b04fdc;
+      --mist: #efeff3;
+      --paper: #ffffff;
+      --glass-top: #fcfcfd;
+      --glass-bot: #f6f7f9;
+      --hl-bg: #e3eefc;
+      --accent-rgb: 10, 132, 255;
 
-      --ink-1: #1D1D1F;
-      --ink-2: #424245;
-      --ink-3: #6E6E73;
-      --ink-4: #86868B;
-
-      --accent: #0071E3;
-      --accent-hover: #0077ED;
-      --accent-soft: #EBF4FF;
-      --accent-ring: rgba(0, 113, 227, 0.16);
-
-      --green-bg: #ECFDF3;
-      --green-fg: #15803D;
-      --red-bg: #FFF1F2;
-      --red-fg: #BE123C;
-      --amber-bg: #FFFBEB;
-      --amber-fg: #B45309;
-      --slate-bg: #F1F5F9;
-      --slate-fg: #475569;
-
-      --hairline: rgba(15, 23, 42, 0.075);
-      --hairline-strong: rgba(15, 23, 42, 0.13);
-      --shadow-soft: 0 12px 32px -16px rgba(15, 23, 42, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
-      --shadow-island: 0 10px 30px -10px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05);
-
-      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      --font: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; }
@@ -367,24 +363,47 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       margin: 0;
       padding: 0;
       min-height: 100dvh;
-      font-family: var(--font-sans);
-      color: var(--ink-2);
-      background-color: var(--bg-canvas);
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--mist);
       -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
+      letter-spacing: -0.01em;
     }
 
-    /* Ambient top light bloom */
-    body::before {
-      content: "";
+    /* 复刻 Demo 04 动态染色环境光晕 (.halo) */
+    .ambient-halo {
       position: fixed;
-      inset: 0 0 auto 0;
-      height: 520px;
+      inset: 0;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(62% 70% at 18% 0%, rgba(0, 113, 227, 0.085), transparent 72%),
-        radial-gradient(50% 60% at 86% 4%, rgba(99, 102, 241, 0.055), transparent 70%);
+        radial-gradient(46% 42% at 72% 18%, rgba(var(--accent-rgb), 0.14), transparent 72%),
+        radial-gradient(38% 36% at 22% 10%, rgba(196, 212, 245, 0.55), transparent 72%);
+      transition: background 600ms var(--ease-out);
+    }
+
+    /* 复刻 Demo 原版 CSS 液态厚玻璃 (.glass) */
+    .lg-glass {
+      background: linear-gradient(180deg, var(--glass-top), var(--glass-bot));
+      box-shadow:
+        inset 0 0 0 1.25px rgba(255, 255, 255, 0.96),
+        inset 0 0 7px 1px rgba(132, 141, 160, 0.22),
+        0 9px 22px -6px rgba(28, 37, 54, 0.16),
+        0 1px 3px rgba(28, 37, 54, 0.07);
+    }
+
+    /* SVG Metaball 粘滞层（专用于搜索吐胶囊 + 液态操作菜单） */
+    .goo-layer {
+      position: absolute;
+      inset: 0;
+      filter: url(#lg-glass);
+      pointer-events: none;
+    }
+
+    .goo-blob {
+      position: absolute;
+      background: #000;
+      will-change: left, top, width, height, border-radius;
     }
 
     .app {
@@ -395,566 +414,665 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       padding: 18px 24px 56px;
     }
 
-    /* Floating Glass Island Navbar */
-    .nav-wrap {
+    /* ================= 顶部液态玻璃导航栏 ================= */
+    .top-bar {
       position: sticky;
       top: 14px;
-      z-index: 40;
-      margin-bottom: 24px;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) 210px;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      height: 58px;
     }
 
-    .nav-island {
-      display: flex;
+    /* 左侧品牌液态胶囊 */
+    .brand-pill {
+      display: inline-flex;
       align-items: center;
-      gap: 14px;
-      padding: 8px 10px 8px 16px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.80);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: var(--shadow-island), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      gap: 11px;
+      height: 50px;
+      padding: 0 18px 0 10px;
+      border-radius: 25px;
       text-decoration: none;
-      color: var(--ink-1);
-      flex-shrink: 0;
+      color: var(--ink);
+      justify-self: start;
+      transition: transform 220ms var(--ease-out);
     }
 
-    .brand-icon {
+    .brand-pill:active { transform: scale(0.97); }
+
+    .app-orb {
       width: 30px;
       height: 30px;
       border-radius: 10px;
-      background: var(--ink-1);
-      color: #FFFFFF;
       display: grid;
       place-items: center;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      position: relative;
+      flex: none;
+      background: linear-gradient(135deg, #0a84ff, #5e5ce6);
+      box-shadow: 0 3px 8px -2px rgba(10, 132, 255, 0.45);
     }
 
-    .brand-meta {
+    .app-orb::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: 0.94;
+    }
+
+    .brand-text {
       display: flex;
       flex-direction: column;
-      line-height: 1.15;
+      line-height: 1.18;
     }
 
-    .brand-name {
+    .brand-title {
       font-size: 14px;
       font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--ink-1);
+      color: var(--ink);
+      white-space: nowrap;
     }
 
     .brand-sub {
       font-size: 11px;
-      color: var(--ink-4);
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Spotlight Search */
-    .search-box {
+    /* 中间：复刻 Demo 01 液态搜索胶囊（聚焦时拖着真实液桥吐出 3 枚筛选胶囊） */
+    .liquid-search-stage {
       position: relative;
-      flex: 1;
-      max-width: 520px;
+      width: 100%;
+      max-width: 640px;
+      height: 58px;
       margin: 0 auto;
     }
 
-    .search-ico {
+    .search-ui-layer {
       position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ink-4);
+      inset: 0;
+    }
+
+    .search-shell-ui {
+      position: absolute;
       display: flex;
-      pointer-events: none;
-      transition: color 200ms var(--ease-spring);
+      align-items: center;
+      gap: 9px;
+      padding: 0 14px 0 17px;
+      color: #6e7380;
+    }
+
+    .search-shell-ui svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .search-input {
       width: 100%;
-      height: 38px;
-      padding: 0 76px 0 38px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      background: rgba(245, 245, 247, 0.85);
-      color: var(--ink-1);
-      font-family: var(--font-sans);
-      font-size: 13.5px;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      font: 500 14px/1 var(--font);
+      color: var(--ink);
       outline: none;
-      transition: all 220ms var(--ease-spring);
+      caret-color: #4a9bff;
     }
 
-    .search-input::placeholder { color: var(--ink-4); }
-
-    .search-input:focus {
-      background: #FFFFFF;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-ring);
+    .search-input::placeholder {
+      color: #8b909a;
+      font-weight: 500;
     }
 
-    .search-box:focus-within .search-ico { color: var(--accent); }
-
-    .search-right {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-clear {
+    .search-clear {
       display: none;
-      border: none;
-      background: rgba(15, 23, 42, 0.08);
+      border: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(22, 24, 29, 0.08);
       color: var(--ink-2);
-      width: 20px;
-      height: 20px;
-      border-radius: 999px;
+      font-size: 13px;
       cursor: pointer;
-      font-size: 12px;
       align-items: center;
       justify-content: center;
+      flex: none;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .search-clear.visible { display: inline-flex; }
+    .search-clear:hover { background: rgba(22, 24, 29, 0.14); }
+    .search-clear:active { transform: scale(0.92); }
+
+    .kbd-key {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(22, 24, 29, 0.05);
+      border-radius: 6px;
+      padding: 2px 6px;
+      flex: none;
+      user-select: none;
+    }
+
+    /* 吐出来的液态热词胶囊文字层 */
+    .goo-chip-btn {
+      position: absolute;
+      border: 0;
+      background: transparent;
+      font: 600 13px/1 var(--font);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+      padding: 0;
+      transition: color 180ms ease;
+    }
+
+    .goo-chip-btn:hover,
+    .goo-chip-btn.active { color: var(--blue); }
+
+    /* 右侧：复刻 Demo 02 液态操作菜单按钮（点击拖着液桥流下菜单） */
+    .liquid-menu-stage {
+      position: relative;
+      width: 210px;
+      height: 58px;
+      justify-self: end;
+    }
+
+    .menu-goo-wrap {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 230px;
+      height: 280px;
+      pointer-events: none;
+    }
+
+    .menu-ui-wrap {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 230px;
+      height: 280px;
+      pointer-events: none;
+    }
+
+    .menu-trigger-btn {
+      position: absolute;
+      border: 0;
+      background: transparent;
+      font: 600 14px/1 var(--font);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      pointer-events: auto;
+      user-select: none;
       padding: 0;
     }
 
-    .btn-clear.visible { display: inline-flex; }
-    .btn-clear:hover { background: rgba(15, 23, 42, 0.14); }
-
-    .kbd {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-3);
-      background: #FFFFFF;
-      border: 1px solid var(--hairline-strong);
-      border-radius: 6px;
-      padding: 1px 6px;
-      line-height: 1.5;
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    /* Segmented toggle switch for Internal Mode */
-    .switch-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 36px;
-      padding: 0 14px 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      background: #FFFFFF;
-      color: var(--ink-2);
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 220ms var(--ease-spring);
-      white-space: nowrap;
-    }
-
-    .switch-pill:hover { border-color: var(--hairline-strong); background: var(--bg-hover); }
-    .switch-pill:active { transform: scale(0.97); }
-
-    .switch-dot {
+    .menu-dot {
       width: 8px;
       height: 8px;
-      border-radius: 999px;
-      background: #CBD5E1;
-      transition: background-color 220ms var(--ease-spring), box-shadow 220ms var(--ease-spring);
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.2);
+      transition: background 220ms ease, box-shadow 220ms ease;
     }
 
-    .switch-pill.active .switch-dot {
-      background: #16A34A;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    .menu-trigger-btn.client-safe .menu-dot {
+      background: #9aa0aa;
+      box-shadow: none;
     }
 
-    /* Quick Action Ribbon (Shortcuts + 2 Must-Send Cards) */
-    .deck-top {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 16px;
-      margin-bottom: 20px;
+    .menu-dropdown-ui {
+      position: absolute;
+      overflow: hidden;
+      pointer-events: auto;
     }
 
-    /* Double-Bezel Shell */
-    .bezel {
-      padding: 6px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.58);
-      border: 1px solid rgba(15, 23, 42, 0.06);
-      box-shadow: var(--shadow-soft);
+    .menu-hl {
+      position: absolute;
+      left: 7px;
+      border-radius: 11px;
+      background: var(--hl-bg);
+      pointer-events: none;
     }
 
-    .bezel-core {
-      background: var(--bg-card);
-      border-radius: 16px;
-      border: 1px solid rgba(15, 23, 42, 0.045);
-      height: 100%;
-    }
-
-    .shortcuts-core {
-      padding: 16px 18px;
+    .menu-opt {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 38px;
+      border: 0;
+      background: transparent;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      padding: 0 16px;
+      font: 500 13.5px/1 var(--font);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: color 160ms ease;
     }
 
-    .panel-head {
+    .menu-opt.active { color: var(--blue); font-weight: 600; }
+
+    .menu-opt svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ================= 顶部快捷区：高频短语 + Demo 03 叠放必发卡 ================= */
+    .top-deck {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: stretch;
+    }
+
+    .deck-card {
+      border-radius: 24px;
+      padding: 16px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .eyebrow {
-      font-size: 12px;
+    .deck-title {
+      font-size: 13px;
       font-weight: 600;
-      color: var(--ink-1);
-      letter-spacing: -0.01em;
+      color: var(--ink);
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
 
-    .eyebrow-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--accent);
+    .deck-title i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgb(var(--accent-rgb));
+      transition: background 400ms ease;
     }
 
-    .panel-hint {
+    .deck-hint {
       font-size: 11.5px;
-      color: var(--ink-4);
+      color: var(--muted);
     }
 
-    .shortcut-grid {
+    .sc-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
     }
 
-    .sc-chip {
+    .sc-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 6px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--hairline);
-      background: var(--bg-canvas);
-      color: var(--ink-2);
-      font-family: var(--font-sans);
-      font-size: 12px;
+      border-radius: 12px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.95),
+        0 2px 6px -2px rgba(28, 37, 54, 0.12),
+        0 1px 2px rgba(28, 37, 54, 0.05);
+      color: var(--ink);
+      font: 500 12px/1 var(--font);
       cursor: pointer;
-      transition: all 200ms var(--ease-spring);
+      transition: transform 240ms var(--ease-out), background 180ms ease, color 180ms ease, box-shadow 220ms ease;
     }
 
-    .sc-chip:hover {
-      background: #FFFFFF;
-      border-color: rgba(0, 113, 227, 0.35);
-      color: var(--ink-1);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px -4px rgba(0, 113, 227, 0.18);
+    .sc-pill:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 0 0 1px #ffffff,
+        0 8px 16px -6px rgba(10, 132, 255, 0.28),
+        0 1px 2px rgba(28, 37, 54, 0.06);
     }
 
-    .sc-chip:active { transform: scale(0.97); }
+    .sc-pill:active { transform: scale(0.94); }
 
     .sc-cmd {
-      font-family: var(--font-mono);
+      font-family: var(--mono);
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--blue);
     }
 
-    .sc-chip.copied {
-      background: var(--green-bg);
-      border-color: rgba(21, 128, 61, 0.25);
-      color: var(--green-fg);
+    .sc-pill.press {
+      background: #dcebfd;
+      color: var(--blue);
     }
 
-    .sc-chip.copied .sc-cmd { color: var(--green-fg); }
-
-    /* Must-Send Compact Pair */
-    .must-cards {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      padding: 10px;
+    .sc-pill.copied {
+      background: #e2f7e8;
+      color: #15803d;
     }
 
-    .must-card {
-      border-radius: 13px;
-      background: var(--bg-canvas);
-      border: 1px solid var(--hairline);
-      padding: 13px 14px;
+    .sc-pill.copied .sc-cmd { color: #15803d; }
+
+    /* 复刻 Demo 03 通知堆叠风：必发话术双液态卡 */
+    .stack-deck {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      transition: all 220ms var(--ease-spring);
     }
 
-    .must-card:hover {
-      background: #FFFFFF;
-      border-color: var(--hairline-strong);
-      box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.12);
+    .note-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .must-top {
+    .note-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: transform 320ms var(--ease-out), box-shadow 280ms var(--ease-out);
     }
 
-    .badge {
-      display: inline-flex;
+    .note-card:hover {
+      transform: translateY(-2px) scale(1.008);
+      box-shadow:
+        inset 0 0 0 1.25px rgba(255, 255, 255, 1),
+        inset 0 0 7px 1px rgba(132, 141, 160, 0.24),
+        0 14px 28px -8px rgba(28, 37, 54, 0.22),
+        0 2px 5px rgba(28, 37, 54, 0.08);
+    }
+
+    .note-card:active { transform: scale(0.985); }
+
+    .note-left {
+      display: flex;
       align-items: center;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      line-height: 1.45;
-      white-space: nowrap;
+      gap: 12px;
+      min-width: 0;
     }
 
-    .badge-blue { background: var(--accent-soft); color: var(--accent); }
-    .badge-green { background: var(--green-bg); color: var(--green-fg); }
-    .badge-red { background: var(--red-bg); color: var(--red-fg); }
-    .badge-amber { background: var(--amber-bg); color: var(--amber-fg); }
-    .badge-slate { background: var(--slate-bg); color: var(--slate-fg); }
+    .note-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
 
-    .must-title {
-      margin: 6px 0 3px;
+    .note-ico::after {
+      content: "";
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: 0.92;
+    }
+
+    .note-txt {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .note-title {
       font-size: 14px;
       font-weight: 600;
-      color: var(--ink-1);
-      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .must-desc {
-      margin: 0;
+    .note-sub {
       font-size: 12px;
-      color: var(--ink-3);
-      line-height: 1.45;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .must-actions {
+    .note-actions {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 2px;
+      flex: none;
     }
 
-    .btn-mini-copy {
-      flex: 1;
+    .ctl-pill {
       height: 30px;
-      border-radius: 8px;
-      border: none;
-      background: var(--ink-1);
-      color: #FFFFFF;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 500;
+      padding: 0 12px;
+      border-radius: 15px;
+      border: 0;
+      background: #e3eefc;
+      color: var(--blue);
+      font: 600 12px/1 var(--font);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 5px;
-      transition: all 180ms var(--ease-spring);
+      transition: transform 180ms var(--ease-out), background 180ms ease, color 180ms ease;
     }
 
-    .btn-mini-copy:hover { background: #333336; }
-    .btn-mini-copy:active { transform: scale(0.97); }
-    .btn-mini-copy.copied { background: var(--green-fg); }
+    .ctl-pill:hover { background: var(--blue); color: #ffffff; }
+    .ctl-pill:active { transform: scale(0.94); }
+    .ctl-pill.copied { background: var(--green); color: #ffffff; }
 
-    .btn-mini-view {
+    .ctl-sub {
       height: 30px;
       padding: 0 10px;
-      border-radius: 8px;
-      border: 1px solid var(--hairline-strong);
-      background: #FFFFFF;
+      border-radius: 15px;
+      border: 0;
+      background: rgba(22, 24, 29, 0.06);
       color: var(--ink-2);
-      font-family: var(--font-sans);
-      font-size: 12px;
+      font: 500 12px/1 var(--font);
       cursor: pointer;
-      transition: all 180ms var(--ease-spring);
+      transition: background 160ms ease, transform 160ms ease;
     }
 
-    .btn-mini-view:hover { border-color: var(--ink-1); color: var(--ink-1); }
+    .ctl-sub:hover { background: rgba(22, 24, 29, 0.11); color: var(--ink); }
+    .ctl-sub:active { transform: scale(0.94); }
 
-    /* Main Workspace: 3-Column Master-Detail Workbench */
+    /* ================= 主三栏液态玻璃工作台 ================= */
     .workbench {
       display: grid;
-      grid-template-columns: 206px minmax(310px, 410px) minmax(0, 1fr);
-      gap: 16px;
+      grid-template-columns: 204px minmax(310px, 405px) minmax(0, 1fr);
+      gap: 18px;
       align-items: start;
     }
 
-    /* Left Category Column */
-    .cat-rail {
+    /* 左栏：带弹簧滑动高亮块 (.spring-hl) 的场景导航 */
+    .cat-card {
       position: sticky;
-      top: 78px;
+      top: 84px;
+      border-radius: 24px;
+      padding: 12px 10px;
     }
 
-    .cat-core {
-      padding: 10px;
-    }
-
-    .cat-label {
+    .cat-group-label {
       font-size: 11px;
       font-weight: 600;
-      color: var(--ink-4);
-      padding: 6px 10px 6px;
-      letter-spacing: 0.03em;
+      color: var(--muted);
+      padding: 4px 12px 8px;
     }
 
-    .cat-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+    .cat-list-wrap {
+      position: relative;
+    }
+
+    /* 复刻 Demo 01/02 的浅蓝圆角滑动高亮块 */
+    .spring-hl {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-radius: 12px;
+      background: var(--hl-bg);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      will-change: transform, height;
     }
 
     .cat-btn {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      border: none;
+      height: 38px;
+      border: 0;
       background: transparent;
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 500;
+      font: 500 13.5px/1 var(--font);
       color: var(--ink-2);
       cursor: pointer;
-      transition: all 180ms var(--ease-spring);
       text-align: left;
+      transition: color 180ms ease;
     }
 
-    .cat-btn:hover { background: var(--bg-hover); color: var(--ink-1); }
+    .cat-btn:hover { color: var(--ink); }
+    .cat-btn.active { color: var(--blue); font-weight: 600; }
+    .cat-btn.empty { opacity: 0.38; }
 
-    .cat-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
+    .cat-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
-    .cat-btn.empty { opacity: 0.4; }
+    .cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
 
     .cat-count {
-      font-family: var(--font-mono);
+      font-family: var(--mono);
       font-size: 11px;
       font-variant-numeric: tabular-nums;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--bg-muted);
-      color: var(--ink-3);
-      flex-shrink: 0;
+      color: var(--muted);
+      background: rgba(22, 24, 29, 0.05);
+      padding: 2px 7px;
+      border-radius: 99px;
+      flex: none;
     }
 
     .cat-btn.active .cat-count {
-      background: rgba(0, 113, 227, 0.14);
-      color: var(--accent);
+      background: rgba(10, 132, 255, 0.14);
+      color: var(--blue);
     }
 
-    .cat-divider {
+    .cat-sep {
       height: 1px;
-      background: var(--hairline);
-      margin: 8px 6px;
+      background: rgba(20, 30, 50, 0.06);
+      margin: 8px 8px;
     }
 
-    /* Middle Question List */
-    .list-bezel {
+    /* 中栏：带弹簧高亮与快速复制的问题列表 */
+    .list-card {
       position: sticky;
-      top: 78px;
-    }
-
-    .list-core {
+      top: 84px;
+      border-radius: 26px;
       display: flex;
       flex-direction: column;
-      max-height: calc(100dvh - 106px);
+      max-height: calc(100dvh - 108px);
       overflow: hidden;
     }
 
-    .list-header {
-      padding: 14px 16px 12px;
-      border-bottom: 1px solid var(--hairline);
+    .list-head {
+      padding: 15px 18px 12px;
+      border-bottom: 1px solid rgba(20, 30, 50, 0.06);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
+      flex: none;
     }
 
-    .list-title {
-      font-size: 13.5px;
+    .list-head-title {
+      font-size: 14px;
       font-weight: 600;
-      color: var(--ink-1);
+      color: var(--ink);
     }
 
-    .list-meta {
-      font-family: var(--font-mono);
+    .list-head-count {
+      font-family: var(--mono);
       font-size: 11.5px;
-      color: var(--ink-4);
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
     .q-scroll {
+      position: relative;
       overflow-y: auto;
       padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
     }
 
-    .q-scroll::-webkit-scrollbar { width: 6px; }
-    .q-scroll::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.12); border-radius: 999px; }
-    .q-scroll::-webkit-scrollbar-track { background: transparent; }
+    .q-scroll::-webkit-scrollbar { width: 5px; }
+    .q-scroll::-webkit-scrollbar-thumb { background: rgba(28, 37, 54, 0.14); border-radius: 99px; }
+
+    .q-list-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
 
     .q-row {
       position: relative;
-      width: 100%;
-      border: 1px solid transparent;
-      background: transparent;
-      border-radius: 12px;
-      padding: 11px 12px;
-      text-align: left;
+      z-index: 1;
+      border-radius: 14px;
+      padding: 11px 13px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      font-family: var(--font-sans);
-      transition: all 180ms var(--ease-spring);
+      gap: 4px;
+      transition: background 160ms ease;
     }
 
-    .q-row:hover {
-      background: var(--bg-hover);
-      border-color: var(--hairline);
-    }
-
-    .q-row.selected {
-      background: var(--accent-soft);
-      border-color: rgba(0, 113, 227, 0.24);
+    .q-row:hover:not(.selected) {
+      background: rgba(22, 24, 29, 0.032);
     }
 
     .q-row-top {
@@ -964,156 +1082,184 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       gap: 8px;
     }
 
-    .q-row-tags {
-      display: flex;
+    .q-meta {
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
 
     .q-id {
-      font-family: var(--font-mono);
+      font-family: var(--mono);
       font-size: 11px;
       font-weight: 600;
-      color: var(--ink-3);
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .q-row.selected .q-id { color: var(--accent); }
+    .q-row.selected .q-id { color: var(--blue); }
 
-    .q-sec-tag {
-      font-size: 10.5px;
-      font-weight: 500;
-      color: var(--ink-4);
-    }
-
-    .q-quick-copy {
-      opacity: 0;
-      border: 1px solid var(--hairline-strong);
-      background: #FFFFFF;
-      color: var(--ink-1);
-      border-radius: 7px;
-      padding: 2px 8px;
+    .q-sec {
       font-size: 11px;
-      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .q-copy-mini {
+      opacity: 0;
+      border: 0;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 2px 6px rgba(28, 37, 54, 0.12);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font: 600 11px/1.2 var(--font);
       cursor: pointer;
-      transition: all 160ms var(--ease-spring);
+      transition: opacity 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
     }
 
-    .q-row:hover .q-quick-copy,
-    .q-row.selected .q-quick-copy {
-      opacity: 1;
-    }
+    .q-row:hover .q-copy-mini,
+    .q-row.selected .q-copy-mini { opacity: 1; }
 
-    .q-quick-copy:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #FFFFFF;
-    }
+    .q-copy-mini:hover { background: var(--blue); color: #ffffff; }
+    .q-copy-mini:active { transform: scale(0.92); }
+    .q-copy-mini.copied { opacity: 1; background: var(--green); color: #ffffff; }
 
-    .q-quick-copy.copied {
-      opacity: 1;
-      background: var(--green-fg);
-      border-color: var(--green-fg);
-      color: #FFFFFF;
-    }
-
-    .q-row-title {
+    .q-title {
       font-size: 13.5px;
       font-weight: 600;
-      color: var(--ink-1);
+      color: var(--ink);
       line-height: 1.42;
-      text-wrap: pretty;
     }
 
-    .q-row-preview {
+    .q-preview {
       font-size: 12px;
-      color: var(--ink-4);
+      color: var(--muted);
       line-height: 1.45;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Right Detail Stage */
-    .detail-bezel {
+    /* 右栏：带动态染色玻璃光泽与切题微沉回弹的详情工作台 */
+    .detail-card {
       position: sticky;
-      top: 78px;
-    }
-
-    .detail-core {
+      top: 84px;
+      border-radius: 28px;
       padding: 28px 30px;
-      min-height: 460px;
+      min-height: 480px;
       display: flex;
       flex-direction: column;
       gap: 20px;
+      overflow: hidden;
+      transition: box-shadow 450ms var(--ease-out);
+      box-shadow:
+        inset 0 0 0 1.25px rgba(255, 255, 255, 0.96),
+        inset 0 0 7px 1px rgba(132, 141, 160, 0.22),
+        0 14px 34px -8px rgba(var(--accent-rgb), 0.16),
+        0 1px 3px rgba(28, 37, 54, 0.07);
     }
 
-    .detail-top {
+    /* 复刻 Demo 04 右上角玻璃染色微光 tint */
+    .detail-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(120% 85% at 88% 10%, rgba(var(--accent-rgb), 0.08), transparent 58%);
+      transition: background 500ms var(--ease-out);
+    }
+
+    .detail-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+      will-change: transform, opacity;
+    }
+
+    .detail-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 14px;
       padding-bottom: 18px;
-      border-bottom: 1px solid var(--hairline);
+      border-bottom: 1px solid rgba(20, 30, 50, 0.06);
     }
 
-    .detail-eyebrow {
+    .detail-badges {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
       margin-bottom: 10px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(var(--accent-rgb), 0.11);
+      color: rgb(var(--accent-rgb));
+    }
+
+    .tag-pill-muted {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(22, 24, 29, 0.06);
+      color: var(--ink-2);
     }
 
     .detail-title {
       margin: 0;
       font-size: 21px;
       font-weight: 700;
-      letter-spacing: -0.025em;
       line-height: 1.32;
-      color: var(--ink-1);
-      text-wrap: balance;
+      letter-spacing: -0.02em;
+      color: var(--ink);
     }
 
-    .detail-nav-btns {
+    /* 复刻 Demo 06 圆形按压控制键 (.ctl) */
+    .ctl-group {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
+      flex: none;
     }
 
-    .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      background: var(--bg-canvas);
-      color: var(--ink-2);
+    .ctl-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(22, 24, 29, 0.05);
+      color: var(--ink);
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: all 180ms var(--ease-spring);
+      transition: background 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
     }
 
-    .icon-btn:hover:not(:disabled) {
-      background: #FFFFFF;
-      border-color: var(--hairline-strong);
-      color: var(--ink-1);
-    }
+    .ctl-btn:hover:not(:disabled) { background: #dcebfd; color: var(--blue); }
+    .ctl-btn:active:not(:disabled) { transform: scale(0.9); }
+    .ctl-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
-    /* Answer Script Card */
-    .script-card {
-      background: var(--bg-canvas);
-      border: 1px solid var(--hairline);
-      border-radius: 16px;
+    /* 话术正文玻璃内框 */
+    .script-well {
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 20px;
       padding: 22px 24px;
-      position: relative;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.95),
+        inset 0 1px 6px rgba(28, 37, 54, 0.05);
     }
 
-    .script-head {
+    .script-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1121,62 +1267,53 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       margin-bottom: 14px;
     }
 
-    .script-label {
+    .script-bar-label {
       font-size: 12px;
       font-weight: 600;
-      color: var(--ink-3);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      color: var(--muted);
     }
 
-    .btn-primary-copy {
+    .copy-cta {
       height: 38px;
       padding: 0 8px 0 16px;
-      border-radius: 999px;
-      border: none;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 99px;
+      border: 0;
+      background: var(--blue);
+      color: #ffffff;
+      font: 600 13px/1 var(--font);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 6px 18px -6px rgba(0, 113, 227, 0.55);
-      transition: all 220ms var(--ease-spring);
+      box-shadow: 0 8px 20px -6px rgba(10, 132, 255, 0.55);
+      transition: transform 220ms var(--ease-out), background 200ms ease, box-shadow 220ms ease;
     }
 
-    .btn-primary-copy:hover {
-      background: var(--accent-hover);
+    .copy-cta:hover {
       transform: translateY(-1px);
-      box-shadow: 0 10px 22px -6px rgba(0, 113, 227, 0.6);
+      box-shadow: 0 12px 24px -6px rgba(10, 132, 255, 0.62);
     }
 
-    .btn-primary-copy:active { transform: scale(0.97); }
+    .copy-cta:active { transform: scale(0.95); }
 
-    .btn-primary-copy.copied {
-      background: var(--green-fg);
-      box-shadow: 0 6px 18px -6px rgba(21, 128, 61, 0.45);
+    .copy-cta.copied {
+      background: var(--green);
+      box-shadow: 0 8px 20px -6px rgba(52, 199, 89, 0.55);
     }
 
-    .btn-circle {
+    .copy-cta-orb {
       width: 24px;
       height: 24px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
       display: grid;
       place-items: center;
-      transition: transform 220ms var(--ease-spring);
     }
-
-    .btn-primary-copy:hover .btn-circle { transform: scale(1.08); }
 
     .script-body {
       font-size: 15px;
       line-height: 1.78;
-      color: var(--ink-1);
+      color: var(--ink);
       max-width: 66ch;
     }
 
@@ -1184,407 +1321,437 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .script-body p:last-child,
     .script-body ul:last-child,
     .script-body ol:last-child { margin-bottom: 0; }
-
-    .script-body ul,
-    .script-body ol {
-      margin: 6px 0 12px;
-      padding-left: 20px;
-    }
-
+    .script-body ul, .script-body ol { margin: 6px 0 12px; padding-left: 20px; }
     .script-body li { margin-bottom: 6px; }
-    .script-body strong { color: #000000; font-weight: 600; }
+    .script-body strong { font-weight: 600; color: #0b0c0f; }
 
     .script-body code {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      background: #FFFFFF;
-      border: 1px solid var(--hairline);
-      padding: 1px 6px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: rgba(22, 24, 29, 0.055);
+      padding: 2px 6px;
       border-radius: 6px;
-      color: var(--ink-1);
       word-break: break-word;
     }
 
     .script-body a {
-      color: var(--accent);
+      color: var(--blue);
       text-decoration: none;
-      border-bottom: 1px solid rgba(0, 113, 227, 0.28);
+      border-bottom: 1px solid rgba(10, 132, 255, 0.3);
       word-break: break-all;
-      transition: border-color 160ms ease, color 160ms ease;
     }
 
-    .script-body a:hover {
-      color: var(--accent-hover);
-      border-bottom-color: var(--accent-hover);
-    }
+    .script-body a:hover { border-bottom-color: var(--blue); }
 
-    /* Internal Tip Box */
-    .tip-panel {
-      background: var(--amber-bg);
-      border: 1px solid rgba(180, 83, 9, 0.16);
+    .sec-alert {
+      background: rgba(255, 59, 48, 0.08);
       border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #c81e1e;
+      line-height: 1.55;
+    }
+
+    .tip-well {
+      background: rgba(255, 149, 0, 0.09);
+      border-radius: 16px;
       padding: 14px 18px;
-      color: #78350F;
       font-size: 13.5px;
+      color: #7c3f00;
       line-height: 1.65;
     }
 
-    .tip-head {
+    .tip-well-head {
       font-size: 12px;
       font-weight: 700;
-      color: var(--amber-fg);
+      color: #b45309;
       margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .tip-panel p { margin: 0 0 6px; }
-    .tip-panel p:last-child,
-    .tip-panel ol:last-child,
-    .tip-panel ul:last-child { margin-bottom: 0; }
-    .tip-panel ol, .tip-panel ul { margin: 4px 0 0; padding-left: 18px; }
-
-    .sec-alert {
-      background: var(--red-bg);
-      border: 1px solid rgba(190, 18, 60, 0.14);
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13px;
-      color: var(--red-fg);
-      line-height: 1.55;
-    }
+    .tip-well p { margin: 0 0 6px; }
+    .tip-well p:last-child, .tip-well ol:last-child, .tip-well ul:last-child { margin-bottom: 0; }
+    .tip-well ol, .tip-well ul { margin: 4px 0 0; padding-left: 18px; }
 
     .detail-foot {
       margin-top: auto;
       padding-top: 14px;
-      border-top: 1px solid var(--hairline);
+      border-top: 1px solid rgba(20, 30, 50, 0.06);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
       font-size: 12px;
-      color: var(--ink-4);
+      color: var(--muted);
     }
 
-    /* Internal Handbook View (Matrix + Red/Black) */
-    .handbook-view {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .hb-title {
-      margin: 0 0 4px;
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--ink-1);
-      letter-spacing: -0.02em;
-    }
-
-    .hb-sub {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: var(--ink-3);
-    }
-
-    .table-box {
+    /* 内部心法与定责表格 */
+    .hb-stack { display: flex; flex-direction: column; gap: 24px; }
+    .hb-h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; color: var(--ink); }
+    .hb-sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .hb-table-wrap {
       overflow-x: auto;
-      border-radius: 14px;
-      border: 1px solid var(--hairline);
-      background: #FFFFFF;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: inset 0 0 0 1px rgba(20, 30, 50, 0.07);
     }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      text-align: left;
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
     thead th {
-      background: var(--bg-canvas);
-      color: var(--ink-3);
+      padding: 11px 14px;
       font-size: 11.5px;
       font-weight: 600;
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--hairline);
+      color: var(--muted);
+      background: rgba(239, 239, 243, 0.65);
+      border-bottom: 1px solid rgba(20, 30, 50, 0.06);
       white-space: nowrap;
     }
-
     tbody td {
       padding: 12px 14px;
-      border-bottom: 1px solid var(--hairline);
+      border-bottom: 1px solid rgba(20, 30, 50, 0.05);
       vertical-align: top;
       line-height: 1.55;
       color: var(--ink-2);
     }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody td strong { color: var(--ink); }
+    tbody td code { font-family: var(--mono); font-size: 11.5px; background: rgba(22, 24, 29, 0.06); padding: 1px 5px; border-radius: 5px; }
+    .cell-bad { color: #be123c; background: rgba(255, 59, 48, 0.045); }
+    .cell-good { color: #15803d; background: rgba(52, 199, 89, 0.055); }
+    .st-pill { display: inline-flex; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .st-pass { background: #e2f7e8; color: #15803d; }
+    .st-deny { background: #fee2e2; color: #be123c; }
+    .st-check { background: #fef3c7; color: #b45309; }
+    .st-neutral { background: rgba(22, 24, 29, 0.07); color: var(--ink-2); }
 
-    tbody tr:last-child td { border-bottom: none; }
-    tbody td strong { color: var(--ink-1); }
-    tbody td code {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      background: var(--bg-canvas);
-      padding: 1px 5px;
-      border-radius: 5px;
-    }
-
-    .cell-bad { color: var(--red-fg); background: #FFF8F8; }
-    .cell-good { color: var(--green-fg); background: #F6FDF8; }
-
-    /* Highlight */
-    mark.hl {
-      background: #FEF08A;
-      color: var(--ink-1);
-      padding: 0 2px;
-      border-radius: 3px;
-    }
-
-    /* Hide internal guidance */
+    mark.hl { background: #fef08a; color: var(--ink); padding: 0 2px; border-radius: 3px; }
     body.hide-internal .internal-only { display: none !important; }
 
-    /* Empty state */
-    .empty-box {
-      padding: 56px 20px;
-      text-align: center;
-      color: var(--ink-3);
+    .empty-state { padding: 54px 20px; text-align: center; color: var(--muted); }
+    .empty-state h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+
+    /* 复刻 Demo 03 模糊浮入/滑出的液态玻璃 Toast */
+    .lg-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px 11px 13px;
+      border-radius: 22px;
+      font: 600 13.5px/1.2 var(--font);
+      color: var(--ink);
+      pointer-events: none;
+      opacity: 0;
+      filter: blur(6px);
+      transform: translate(-50%, 16px) scale(0.94);
+      transition: transform 360ms var(--ease-out), opacity 260ms ease, filter 280ms ease;
     }
 
-    .empty-box h3 {
-      margin: 0 0 8px;
-      font-size: 16px;
-      color: var(--ink-1);
+    .lg-toast.show {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translate(-50%, 0) scale(1);
     }
 
-    .empty-box p {
-      margin: 0 0 18px;
-      font-size: 13.5px;
+    .lg-toast-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--green);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
     }
 
-    /* Mobile inline detail (hidden on desktop) */
+    .mobile-cats { display: none; }
     .mobile-inline { display: none; }
 
-    /* Mobile Category Rail */
-    .mobile-cats {
-      display: none;
-      overflow-x: auto;
-      gap: 6px;
-      padding-bottom: 12px;
-      margin-bottom: 8px;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .mobile-cats::-webkit-scrollbar { display: none; }
-
-    .m-cat-chip {
-      flex-shrink: 0;
-      border: 1px solid var(--hairline);
-      background: #FFFFFF;
-      color: var(--ink-2);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 12.5px;
-      font-weight: 500;
-      font-family: var(--font-sans);
-      cursor: pointer;
-    }
-
-    .m-cat-chip.active {
-      background: var(--ink-1);
-      border-color: var(--ink-1);
-      color: #FFFFFF;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(18px) scale(0.96);
-      background: rgba(29, 29, 31, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 500;
-      padding: 10px 18px;
-      border-radius: 999px;
-      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.35);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 240ms var(--ease-spring);
-      z-index: 90;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-
-    /* Responsive Breakpoints */
     @media (max-width: 1120px) {
-      .deck-top { grid-template-columns: 1fr; }
-      .workbench { grid-template-columns: 184px minmax(280px, 340px) minmax(0, 1fr); }
+      .top-deck { grid-template-columns: 1fr; }
+      .workbench { grid-template-columns: 186px minmax(270px, 340px) minmax(0, 1fr); }
     }
 
     @media (max-width: 920px) {
       .app { padding: 12px 14px 48px; }
-      .nav-wrap { top: 8px; margin-bottom: 14px; }
-      .nav-island { border-radius: 18px; padding: 8px 10px; gap: 8px; }
-      .brand-meta, .kbd { display: none; }
-      .cat-rail, .detail-bezel { display: none; }
-      .mobile-cats { display: flex; }
+      .top-bar {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 8px;
+        top: 8px;
+        margin-bottom: 14px;
+      }
+      .brand-pill { padding: 0 10px; }
+      .brand-text { display: none; }
+      .liquid-menu-stage { width: 106px; }
+      .cat-card, .detail-card { display: none; }
+      .mobile-cats {
+        display: flex;
+        overflow-x: auto;
+        gap: 7px;
+        padding: 2px 0 12px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .mobile-cats::-webkit-scrollbar { display: none; }
+      .m-cat-btn {
+        flex: none;
+        border: 0;
+        border-radius: 99px;
+        padding: 7px 14px;
+        font: 600 12.5px/1 var(--font);
+        color: var(--ink-2);
+        cursor: pointer;
+      }
+      .m-cat-btn.active { background: var(--blue); color: #ffffff; box-shadow: 0 6px 14px -4px rgba(10, 132, 255, 0.45); }
       .workbench { grid-template-columns: 1fr; }
-      .list-bezel { position: static; }
-      .list-core { max-height: none; }
-      .must-cards { grid-template-columns: 1fr; }
+      .list-card { position: static; max-height: none; }
       .mobile-inline {
         display: block;
         margin-top: 10px;
         padding-top: 10px;
-        border-top: 1px solid var(--hairline);
+        border-top: 1px solid rgba(20, 30, 50, 0.06);
       }
       .q-row:not(.selected) .mobile-inline { display: none; }
-      .q-row.selected .q-row-preview { display: none; }
+      .q-row.selected .q-preview { display: none; }
     }
   </style>
 </head>
 <body>
+  <!-- 复刻 open-motion 21-liquid-glass-widgets 原版 SVG Metaball 液态玻璃材质滤镜 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="lg-glass" x="-18%" y="-20%" width="136%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 20 -8" result="shape"/>
+      <feFlood flood-color="#f9fafc"/>
+      <feComposite in2="shape" operator="in" result="body"/>
+      <feGaussianBlur in="shape" stdDeviation="3.5" result="soft"/>
+      <feComposite in="shape" in2="soft" operator="arithmetic" k2="1" k3="-1" result="edge"/>
+      <feFlood flood-color="#7d879c" flood-opacity="0.5"/>
+      <feComposite in2="edge" operator="in" result="shade"/>
+      <feMorphology in="shape" operator="erode" radius="1.2" result="core"/>
+      <feComposite in="shape" in2="core" operator="out" result="rim"/>
+      <feOffset in="shape" dy="8" result="drop"/>
+      <feGaussianBlur in="drop" stdDeviation="10" result="dropBlur"/>
+      <feFlood flood-color="#1c2536" flood-opacity="0.18"/>
+      <feComposite in2="dropBlur" operator="in" result="shadow"/>
+      <feOffset in="shape" dy="1" result="near"/>
+      <feGaussianBlur in="near" stdDeviation="1.2" result="nearBlur"/>
+      <feFlood flood-color="#1c2536" flood-opacity="0.08"/>
+      <feComposite in2="nearBlur" operator="in" result="contact"/>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="contact"/>
+        <feMergeNode in="body"/>
+        <feMergeNode in="shade"/>
+        <feMergeNode in="rim"/>
+      </feMerge>
+    </filter>
+  </svg>
+
+  <div class="ambient-halo" aria-hidden="true"></div>
+
   <div class="app">
-    <!-- Floating Glass Island -->
-    <header class="nav-wrap">
-      <div class="nav-island">
-        <a class="brand" href="#top" id="brandHome">
-          <span class="brand-icon">QA</span>
-          <span class="brand-meta">
-            <span class="brand-name">代充应答工作台</span>
-            <span class="brand-sub" id="brandStats">64 组全场景话术</span>
-          </span>
-        </a>
+    <!-- 顶部栏：品牌胶囊 + SVG Metaball 液态搜索 + SVG Metaball 液态操作菜单 -->
+    <header class="top-bar">
+      <a class="brand-pill lg-glass" href="#top" id="brandHome">
+        <span class="app-orb" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-title">代充应答工作台</span>
+          <span class="brand-sub" id="brandStats">66 组话术</span>
+        </span>
+      </a>
 
-        <div class="search-box">
-          <span class="search-ico" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          </span>
-          <input
-            id="searchInput"
-            class="search-input"
-            type="search"
-            placeholder="搜场景、报错或编号（降智、401、远程、家庭组、对公、Q20）"
-            autocomplete="off"
-          />
-          <div class="search-right">
-            <button id="clearBtn" class="btn-clear" type="button" aria-label="清空搜索">×</button>
-            <span class="kbd">/</span>
-          </div>
+      <!-- 复刻 Demo 01：聚焦时拖着真实液桥吐出 3 枚常用热词胶囊 -->
+      <div class="liquid-search-stage" id="searchStage">
+        <div class="goo-layer" id="searchGoo">
+          <div class="goo-blob" id="searchPillBlob"></div>
+          <div class="goo-blob" id="searchChipBlob0"></div>
+          <div class="goo-blob" id="searchChipBlob1"></div>
+          <div class="goo-blob" id="searchChipBlob2"></div>
         </div>
+        <div class="search-ui-layer">
+          <div class="search-shell-ui" id="searchUiBox">
+            <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="搜索话术、报错词或编号（如 select、负载、分流）"
+              autocomplete="off"
+            />
+            <button id="clearBtn" class="search-clear" type="button" aria-label="清空">×</button>
+            <span class="kbd-key">/</span>
+          </div>
+          <button class="goo-chip-btn" id="searchChipBtn0" type="button" data-hot="负载">负载</button>
+          <button class="goo-chip-btn" id="searchChipBtn1" type="button" data-hot="select">select</button>
+          <button class="goo-chip-btn" id="searchChipBtn2" type="button" data-hot="分流">分流</button>
+        </div>
+      </div>
 
-        <div class="nav-actions">
-          <button id="toggleInternal" class="switch-pill active" type="button" title="关闭后隐藏所有内部技巧、定责表与红黑榜，方便对外演示">
-            <span class="switch-dot"></span>
-            <span id="internalText">内部技巧</span>
+      <!-- 复刻 Demo 02：点击拖着真实液桥流下液态玻璃操作菜单 -->
+      <div class="liquid-menu-stage" id="menuStage">
+        <div class="menu-goo-wrap goo-layer" id="menuGoo">
+          <div class="goo-blob" id="menuBtnBlob"></div>
+          <div class="goo-blob" id="menuPanelBlob"></div>
+        </div>
+        <div class="menu-ui-wrap">
+          <button class="menu-trigger-btn" id="menuTriggerBtn" type="button" aria-expanded="false">
+            <span class="menu-dot"></span>
+            <span id="menuTriggerLabel">工作台</span>
           </button>
+          <div class="menu-dropdown-ui" id="menuDropdownUi" style="visibility:hidden;opacity:0">
+            <div class="menu-hl" id="menuHl"></div>
+            <button class="menu-opt active" type="button" data-menu-act="internal" data-idx="0">
+              <span>显示内部技巧</span>
+              <svg id="menuCheckInternal" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+            </button>
+            <button class="menu-opt" type="button" data-menu-act="handbook" data-idx="1">
+              <span>定责矩阵 &amp; 红黑榜</span>
+              <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button class="menu-opt" type="button" data-menu-act="copy-a" data-idx="2">
+              <span>复制下单须知</span>
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <button class="menu-opt" type="button" data-menu-act="copy-b" data-idx="3">
+              <span>复制结单提醒</span>
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Top Action Deck: Shortcuts + Must-Send Cards -->
-    <section class="deck-top" aria-label="快捷操作区">
-      <div class="bezel">
-        <div class="bezel-core shortcuts-core">
-          <div class="panel-head">
-            <span class="eyebrow"><span class="eyebrow-dot"></span>高频快捷短语（单击直接复制）</span>
-            <span class="panel-hint">右键查看详情</span>
-          </div>
-          <div id="shortcutGrid" class="shortcut-grid"></div>
+    <!-- 顶部快捷操作区：高频短语 + Demo 03 通知风必发叠卡 -->
+    <section class="top-deck">
+      <div class="deck-card lg-glass">
+        <div class="deck-head">
+          <span class="deck-title"><i></i>高频快捷短语（单击秒复制）</span>
+          <span class="deck-hint">右键跳转到对应话术</span>
         </div>
+        <div id="shortcutGrid" class="sc-grid"></div>
       </div>
 
-      <div class="bezel">
-        <div class="bezel-core must-cards" id="mustCards"></div>
+      <div class="stack-deck">
+        <div id="mustStack" class="note-stack"></div>
       </div>
     </section>
 
-    <!-- Mobile Category Rail -->
-    <nav id="mobileCats" class="mobile-cats" aria-label="移动端分类"></nav>
+    <!-- 移动端横向场景条 -->
+    <nav id="mobileCats" class="mobile-cats" aria-label="场景分类"></nav>
 
-    <!-- Main Master-Detail Workbench -->
+    <!-- 三栏液态工作台 -->
     <div class="workbench">
-      <!-- Left: Categories -->
-      <aside class="cat-rail" aria-label="场景分类">
-        <div class="bezel">
-          <div class="bezel-core cat-core">
-            <div class="cat-label">问答场景</div>
-            <ul id="catList" class="cat-list"></ul>
-            <div class="cat-divider internal-only"></div>
-            <div class="cat-label internal-only">内部参考</div>
-            <ul class="cat-list internal-only">
-              <li>
-                <button class="cat-btn" id="handbookNavBtn" type="button" data-cat="__handbook__">
-                  <span>定责矩阵 &amp; 红黑榜</span>
-                  <span class="cat-count">2</span>
-                </button>
-              </li>
-            </ul>
-          </div>
+      <!-- 左栏：场景分类（弹簧滑动高亮块） -->
+      <aside class="cat-card lg-glass" aria-label="场景分类">
+        <div class="cat-group-label">问答场景</div>
+        <div class="cat-list-wrap" id="catListWrap">
+          <div class="spring-hl" id="catSpringHl"></div>
+          <div id="catList"></div>
+        </div>
+        <div class="cat-sep internal-only"></div>
+        <div class="cat-group-label internal-only">内部参考</div>
+        <div class="cat-list-wrap internal-only" id="hbNavWrap">
+          <button class="cat-btn" id="hbNavBtn" type="button" data-cat="__handbook__">
+            <span class="cat-left"><span class="cat-dot" style="background:#ff9500"></span><span>定责 &amp; 红黑榜</span></span>
+            <span class="cat-count">2</span>
+          </button>
         </div>
       </aside>
 
-      <!-- Middle: Compact Question List -->
-      <section class="list-bezel" aria-label="问题清单">
-        <div class="bezel">
-          <div class="bezel-core list-core">
-            <div class="list-header">
-              <span class="list-title" id="listTitle">全部场景</span>
-              <span class="list-meta" id="listMeta">64 条</span>
-            </div>
-            <div id="qScroll" class="q-scroll"></div>
+      <!-- 中栏：问题清单（弹簧滑动高亮块 + 悬停快捷复制） -->
+      <section class="list-card lg-glass" aria-label="问题清单">
+        <div class="list-head">
+          <span class="list-head-title" id="listTitle">全部场景</span>
+          <span class="list-head-count" id="listCount">66 条</span>
+        </div>
+        <div class="q-scroll" id="qScroll">
+          <div class="q-list-inner" id="qListInner">
+            <div class="spring-hl" id="qSpringHl"></div>
+            <div id="qRows"></div>
           </div>
         </div>
       </section>
 
-      <!-- Right: Focused Detail Stage -->
-      <main class="detail-bezel" aria-label="话术详情工作台">
-        <div class="bezel">
-          <div id="detailCore" class="bezel-core detail-core"></div>
-        </div>
+      <!-- 右栏：动态染色液态玻璃详情工作台 -->
+      <main class="detail-card lg-glass" id="detailCard" aria-label="话术详情">
+        <div class="detail-tint" aria-hidden="true"></div>
+        <div class="detail-inner" id="detailInner"></div>
       </main>
     </div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- 液态玻璃模糊浮入 Toast -->
+  <div id="lgToast" class="lg-toast lg-glass" role="status" aria-live="polite">
+    <span class="lg-toast-dot">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+    </span>
+    <span id="lgToastMsg"></span>
+  </div>
 
   <script>
     const DATA = __MANUAL_DATA_JSON__;
+
+    /* ================= 复刻 motion.js 核心弹簧物理引擎 ================= */
+    const Motion = (() => {
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const ease = {
+        out: t => 1 - Math.pow(1 - t, 3),
+        inOut: t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+        // 欠阻尼弹簧：约 11% 过冲（液体吐出/弹回）
+        spring: t => (t >= 1 ? 1 : 1 - Math.exp(-6.5 * t) * Math.cos(9.5 * t)),
+        // 柔和弹簧：约 5% 过冲（大面积形变与高亮滑块）
+        soft: t => (t >= 1 ? 1 : 1 - Math.exp(-7.5 * t) * Math.cos(7.2 * t)),
+      };
+      const mixRect = (a, b, p) => ({
+        x: lerp(a.x, b.x, p),
+        y: lerp(a.y, b.y, p),
+        w: Math.max(0, lerp(a.w, b.w, p)),
+        h: Math.max(0, lerp(a.h, b.h, p)),
+        r: Math.max(0, lerp(a.r, b.r, p)),
+      });
+      const place = (el, r) => {
+        const s = el.style;
+        s.left = r.x.toFixed(2) + "px";
+        s.top = r.y.toFixed(2) + "px";
+        s.width = r.w.toFixed(2) + "px";
+        s.height = r.h.toFixed(2) + "px";
+        if (r.r != null) s.borderRadius = r.r.toFixed(2) + "px";
+      };
+      const hexToRgb = hex => {
+        const n = parseInt(hex.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      };
+      return { clamp, lerp, ease, mixRect, place, hexToRgb };
+    })();
 
     const state = {
       activeCat: "all",
       query: "",
       selectedId: DATA.qaItems[0]?.id || null,
-      showInternal: true
+      showInternal: true,
+      searchExpanded: false,
+      menuOpen: false,
+      menuHoverIdx: 0,
     };
 
     const copyMap = new Map();
     DATA.quickCards.forEach(c => copyMap.set(c.id, { text: c.copyText, label: c.title }));
     DATA.qaItems.forEach(q => copyMap.set(q.id, { text: q.copyText, label: q.id + " " + q.question }));
 
-    const toneBadge = {
-      blue: "badge-blue",
-      green: "badge-green",
-      red: "badge-red",
-      amber: "badge-amber",
-      slate: "badge-slate"
-    };
+    /* ================= 动态环境光晕染色（Demo 04） ================= */
+    function setAccentHex(hex) {
+      const [r, g, b] = Motion.hexToRgb(hex || "#0a84ff");
+      document.documentElement.style.setProperty("--accent-rgb", `${r}, ${g}, ${b}`);
+    }
 
+    /* ================= 液态 Toast（Demo 03 模糊浮入） ================= */
     let toastTimer = null;
     function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
+      const box = document.getElementById("lgToast");
+      document.getElementById("lgToastMsg").textContent = msg;
+      box.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+      toastTimer = setTimeout(() => box.classList.remove("show"), 1850);
     }
 
     async function copyText(text, btn, label) {
@@ -1603,15 +1770,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         }
         if (btn) {
           btn.classList.add("copied");
-          const span = btn.querySelector("[data-copy-label]");
-          if (span) {
-            if (!span.dataset.orig) span.dataset.orig = span.textContent;
-            span.textContent = "已复制";
+          const sp = btn.querySelector("[data-copy-label]");
+          if (sp) {
+            if (!sp.dataset.orig) sp.dataset.orig = sp.textContent;
+            sp.textContent = "已复制";
           }
-          clearTimeout(btn._t);
-          btn._t = setTimeout(() => {
+          clearTimeout(btn._ct);
+          btn._ct = setTimeout(() => {
             btn.classList.remove("copied");
-            if (span && span.dataset.orig) span.textContent = span.dataset.orig;
+            if (sp && sp.dataset.orig) sp.textContent = sp.dataset.orig;
           }, 1400);
         }
         showToast("已复制：" + label);
@@ -1620,10 +1787,285 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    function escapeRegex(s) {
-      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    /* ================= Demo 01 液态搜索胶囊（真实 SVG Metaball 液桥） ================= */
+    const LiquidSearch = (() => {
+      const stage = document.getElementById("searchStage");
+      const pillBlob = document.getElementById("searchPillBlob");
+      const uiBox = document.getElementById("searchUiBox");
+      const chipBlobs = [0, 1, 2].map(i => document.getElementById("searchChipBlob" + i));
+      const chipBtns = [0, 1, 2].map(i => document.getElementById("searchChipBtn" + i));
+
+      let pCur = 0; // 0 = 完整大搜索胶囊, 1 = 吐出 3 枚液态热词胶囊
+      let pTarget = 0;
+      let animStart = 0;
+      let animFrom = 0;
+      let rafId = null;
+      const DUR = 560;
+
+      function getLayout() {
+        const W = stage.clientWidth || 560;
+        const compact = W < 440;
+        const chipW = 58;
+        const chipGap = 10;
+        const chipsTotal = compact ? 0 : (chipW * 3 + chipGap * 2 + 12);
+        const closedW = W;
+        const openW = Math.max(220, W - chipsTotal);
+        return {
+          compact,
+          CLOSED: { x: 0, y: 4, w: closedW, h: 50, r: 25 },
+          OPEN: { x: 0, y: 4, w: openW, h: 50, r: 25 },
+          CHIPS: [0, 1, 2].map(i => ({
+            x: openW + 12 + i * (chipW + chipGap),
+            y: 7,
+            w: chipW,
+            h: 44,
+            r: 22,
+          })),
+        };
+      }
+
+      function paint(progress, opening) {
+        const L = getLayout();
+        if (L.compact) {
+          Motion.place(pillBlob, L.CLOSED);
+          Motion.place(uiBox, L.CLOSED);
+          chipBlobs.forEach((b, i) => {
+            Motion.place(b, { x: L.CLOSED.w - 48, y: 9, w: 40, h: 40, r: 20 });
+            chipBtns[i].style.opacity = 0;
+            chipBtns[i].style.pointerEvents = "none";
+          });
+          return;
+        }
+
+        const pr = Motion.mixRect(L.CLOSED, L.OPEN, Motion.ease.soft(progress));
+        Motion.place(pillBlob, pr);
+        Motion.place(uiBox, pr);
+
+        let prev = pr;
+        chipBlobs.forEach((blob, i) => {
+          const btn = chipBtns[i];
+          let r, op;
+          if (opening) {
+            const delay = i * 0.14;
+            const localT = Motion.clamp((progress - delay) / (1 - delay * 0.85));
+            const a = Motion.ease.spring(localT);
+            const start = { x: prev.x + prev.w - 44, y: 7, w: 44, h: 44, r: 22 };
+            r = Motion.mixRect(start, L.CHIPS[i], a);
+            op = Motion.clamp((a - 0.42) / 0.45);
+          } else {
+            const delay = (2 - i) * 0.08;
+            const localT = Motion.clamp((1 - progress - delay) / (1 - delay));
+            const b = Motion.ease.inOut(localT);
+            const end = { x: pr.x + pr.w - 46, y: 9, w: 40, h: 40, r: 20 };
+            r = Motion.mixRect(L.CHIPS[i], end, b);
+            op = 1 - Motion.clamp(b * 2.6);
+          }
+          Motion.place(blob, r);
+          Motion.place(btn, r);
+          btn.style.opacity = op.toFixed(3);
+          btn.style.pointerEvents = op > 0.5 ? "auto" : "none";
+          prev = r;
+        });
+      }
+
+      function setOpen(open) {
+        const next = open ? 1 : 0;
+        if (next === pTarget && !rafId) {
+          paint(pCur, open);
+          return;
+        }
+        pTarget = next;
+        animFrom = pCur;
+        animStart = performance.now();
+        if (rafId) cancelAnimationFrame(rafId);
+
+        const tick = now => {
+          const raw = Motion.clamp((now - animStart) / DUR);
+          pCur = Motion.lerp(animFrom, pTarget, raw);
+          paint(pCur, pTarget === 1);
+          if (raw < 1) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            pCur = pTarget;
+            paint(pCur, pTarget === 1);
+            rafId = null;
+          }
+        };
+        rafId = requestAnimationFrame(tick);
+      }
+
+      addEventListener("resize", () => paint(pCur, pTarget === 1));
+      paint(0, false);
+
+      return { setOpen };
+    })();
+
+    /* ================= Demo 02 液态操作菜单（真实 SVG Metaball 液桥流下） ================= */
+    const LiquidMenu = (() => {
+      const btnBlob = document.getElementById("menuBtnBlob");
+      const panelBlob = document.getElementById("menuPanelBlob");
+      const triggerBtn = document.getElementById("menuTriggerBtn");
+      const dropdownUi = document.getElementById("menuDropdownUi");
+      const menuHl = document.getElementById("menuHl");
+      const opts = [...dropdownUi.querySelectorAll(".menu-opt")];
+
+      const BTN = { x: 96, y: 4, w: 122, h: 50, r: 25 };
+      const BTN_OPEN = { x: 96, y: 4, w: 122, h: 46, r: 23 };
+      const PANEL = { x: 24, y: 62, w: 194, h: 168, r: 22 };
+      const INSIDE = { x: 108, y: 10, w: 98, h: 36, r: 18 };
+
+      let pCur = 0;
+      let pTarget = 0;
+      let animFrom = 0;
+      let animStart = 0;
+      let rafId = null;
+      const DUR = 460;
+
+      // 菜单内滑块弹簧动画
+      let hlY = 8;
+      let hlTarget = 8;
+      let hlRaf = null;
+      function moveMenuHl(idx) {
+        hlTarget = 8 + idx * 38;
+        const from = hlY;
+        const t0 = performance.now();
+        if (hlRaf) cancelAnimationFrame(hlRaf);
+        const step = now => {
+          const k = Motion.clamp((now - t0) / 280);
+          hlY = Motion.lerp(from, hlTarget, Motion.ease.soft(k));
+          Motion.place(menuHl, { x: 7, y: hlY, w: PANEL.w - 14, h: 38, r: 11 });
+          if (k < 1) hlRaf = requestAnimationFrame(step);
+          else hlRaf = null;
+        };
+        hlRaf = requestAnimationFrame(step);
+      }
+
+      function paint(progress, opening) {
+        const b = Motion.mixRect(BTN, BTN_OPEN, Motion.ease.soft(progress));
+        const mEase = opening ? Motion.ease.soft(progress) : Motion.ease.inOut(progress);
+        const m = Motion.mixRect(INSIDE, PANEL, mEase);
+        Motion.place(btnBlob, b);
+        Motion.place(triggerBtn, b);
+        Motion.place(panelBlob, m);
+        Motion.place(dropdownUi, m);
+
+        const op = opening
+          ? Motion.clamp((progress - 0.35) / 0.45)
+          : Motion.clamp((progress - 0.5) / 0.45);
+        dropdownUi.style.opacity = op.toFixed(3);
+        dropdownUi.style.visibility = op <= 0.01 ? "hidden" : "visible";
+      }
+
+      function setOpen(open) {
+        state.menuOpen = open;
+        triggerBtn.setAttribute("aria-expanded", String(open));
+        pTarget = open ? 1 : 0;
+        animFrom = pCur;
+        animStart = performance.now();
+        if (rafId) cancelAnimationFrame(rafId);
+
+        const tick = now => {
+          const raw = Motion.clamp((now - animStart) / DUR);
+          pCur = Motion.lerp(animFrom, pTarget, raw);
+          paint(pCur, pTarget === 1);
+          if (raw < 1) rafId = requestAnimationFrame(tick);
+          else {
+            pCur = pTarget;
+            paint(pCur, pTarget === 1);
+            rafId = null;
+          }
+        };
+        rafId = requestAnimationFrame(tick);
+      }
+
+      opts.forEach((opt, i) => {
+        opt.style.position = "absolute";
+        opt.style.top = (8 + i * 38) + "px";
+        opt.style.left = "0";
+        opt.addEventListener("mouseenter", () => moveMenuHl(i));
+      });
+      Motion.place(menuHl, { x: 7, y: 8, w: PANEL.w - 14, h: 38, r: 11 });
+      paint(0, false);
+
+      triggerBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        setOpen(!state.menuOpen);
+      });
+
+      document.addEventListener("click", e => {
+        if (state.menuOpen && !e.target.closest("#menuStage")) setOpen(false);
+      });
+
+      return { setOpen };
+    })();
+
+    /* ================= 弹簧滑动高亮块工厂（用于左栏分类 & 中栏问题列表） ================= */
+    function createSpringHighlight(hlEl) {
+      let curTop = 0, curH = 38, curOp = 0;
+      let rafId = null;
+      return function moveTo(targetEl, immediate = false) {
+        if (!targetEl) {
+          hlEl.style.opacity = "0";
+          curOp = 0;
+          return;
+        }
+        const toTop = targetEl.offsetTop;
+        const toH = targetEl.offsetHeight;
+        if (immediate || curOp === 0) {
+          curTop = toTop;
+          curH = toH;
+          curOp = 1;
+          hlEl.style.opacity = "1";
+          hlEl.style.transform = `translateY(${curTop}px)`;
+          hlEl.style.height = curH + "px";
+          return;
+        }
+        const fromTop = curTop;
+        const fromH = curH;
+        const t0 = performance.now();
+        if (rafId) cancelAnimationFrame(rafId);
+        const step = now => {
+          const k = Motion.clamp((now - t0) / 340);
+          const p = Motion.ease.soft(k);
+          curTop = Motion.lerp(fromTop, toTop, p);
+          curH = Motion.lerp(fromH, toH, p);
+          hlEl.style.opacity = "1";
+          hlEl.style.transform = `translateY(${curTop.toFixed(2)}px)`;
+          hlEl.style.height = curH.toFixed(2) + "px";
+          if (k < 1) rafId = requestAnimationFrame(step);
+          else rafId = null;
+        };
+        rafId = requestAnimationFrame(step);
+      };
     }
 
+    const moveCatHl = createSpringHighlight(document.getElementById("catSpringHl"));
+    const moveQListHl = createSpringHighlight(document.getElementById("qSpringHl"));
+
+    /* ================= 切题高斯微沉回弹动效（Demo 06 切歌同款） ================= */
+    let bumpRaf = null;
+    function playDetailBump() {
+      const inner = document.getElementById("detailInner");
+      const t0 = performance.now();
+      if (bumpRaf) cancelAnimationFrame(bumpRaf);
+      const step = now => {
+        const dt = (now - t0) / 1000;
+        const bump = Math.exp(-Math.pow((dt - 0.04) / 0.09, 2));
+        inner.style.transform = `translateY(${(4 * bump).toFixed(2)}px) scale(${(1 - 0.016 * bump).toFixed(4)})`;
+        inner.style.opacity = (1 - 0.25 * bump).toFixed(3);
+        if (dt < 0.34) {
+          bumpRaf = requestAnimationFrame(step);
+        } else {
+          inner.style.transform = "";
+          inner.style.opacity = "1";
+          bumpRaf = null;
+        }
+      };
+      bumpRaf = requestAnimationFrame(step);
+    }
+
+    /* ================= 数据检索与渲染 ================= */
+    function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
     function highlight(htmlStr, query) {
       if (!query) return htmlStr;
       const toks = query.trim().split(/\s+/).filter(Boolean);
@@ -1633,16 +2075,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         tag ? tag : txt.replace(re, '<mark class="hl">$1</mark>')
       );
     }
-
     function matches(item, query) {
       if (!query) return true;
-      const toks = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      return toks.every(t => item.searchIndex.includes(t));
+      return query.trim().toLowerCase().split(/\s+/).filter(Boolean).every(t => item.searchIndex.includes(t));
     }
-
     function getFilteredItems() {
-      const q = state.query.trim();
-      const matched = DATA.qaItems.filter(it => matches(it, q));
+      const matched = DATA.qaItems.filter(it => matches(it, state.query));
       if (state.activeCat === "all" || state.activeCat === "__handbook__") return matched;
       return matched.filter(it => it.sectionId === state.activeCat);
     }
@@ -1650,13 +2088,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function renderShortcuts() {
       const grid = document.getElementById("shortcutGrid");
       grid.innerHTML = DATA.shortcuts.map(s => `
-        <button class="sc-chip" type="button" data-target="${s.target || ""}" title="单击直接复制：${s.detail.replace(/"/g, "&quot;")}">
+        <button class="sc-pill" type="button" data-target="${s.target || ""}" title="单击复制 · 右键看详情：${s.detail.replace(/"/g, "&quot;")}">
           <span class="sc-cmd">${s.cmd}</span>
           <span>${s.desc}</span>
         </button>
       `).join("");
 
-      grid.querySelectorAll(".sc-chip").forEach(btn => {
+      grid.querySelectorAll(".sc-pill").forEach(btn => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.target;
           const entry = copyMap.get(id);
@@ -1664,49 +2102,46 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         });
         btn.addEventListener("contextmenu", e => {
           e.preventDefault();
-          const id = btn.dataset.target;
-          if (id) jumpToItem(id);
+          if (btn.dataset.target) jumpToItem(btn.dataset.target);
         });
       });
     }
 
-    function renderMustCards() {
-      const wrap = document.getElementById("mustCards");
+    function renderMustStack() {
+      const wrap = document.getElementById("mustStack");
       wrap.innerHTML = DATA.quickCards.map(c => `
-        <div class="must-card">
-          <div>
-            <div class="must-top">
-              <span class="badge ${c.id === "card-a" ? "badge-red" : "badge-green"}">${c.badge}</span>
-              <span class="kbd">${c.code}</span>
-            </div>
-            <h2 class="must-title">${c.title}</h2>
-            <p class="must-desc">${c.subtitle}</p>
+        <div class="note-card lg-glass" data-card-row="${c.id}">
+          <div class="note-left">
+            <span class="note-ico" style="background:${c.color}"></span>
+            <span class="note-txt">
+              <span class="note-title">${c.title}</span>
+              <span class="note-sub">${c.subtitle}</span>
+            </span>
           </div>
-          <div class="must-actions">
-            <button class="btn-mini-copy" type="button" data-card-copy="${c.id}">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span data-copy-label>一键复制</span>
+          <div class="note-actions">
+            <button class="ctl-pill" type="button" data-card-copy="${c.id}">
+              <span data-copy-label>复制</span>
             </button>
-            <button class="btn-mini-view" type="button" data-card-view="${c.id}">看全文</button>
+            <button class="ctl-sub" type="button" data-card-view="${c.id}">全文</button>
           </div>
         </div>
       `).join("");
 
       wrap.querySelectorAll("[data-card-copy]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
           const entry = copyMap.get(btn.dataset.cardCopy);
           if (entry) copyText(entry.text, btn, entry.label);
         });
       });
 
-      wrap.querySelectorAll("[data-card-view]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.selectedId = btn.dataset.cardView;
+      wrap.querySelectorAll("[data-card-view], [data-card-row]").forEach(el => {
+        el.addEventListener("click", e => {
+          if (e.target.closest("[data-card-copy]")) return;
+          const id = el.dataset.cardView || el.dataset.cardRow;
+          state.selectedId = id;
           if (state.activeCat === "__handbook__") state.activeCat = "all";
-          render();
-          if (window.innerWidth <= 920) {
-            showToast("请点右侧「一键复制」或横屏查看全文");
-          }
+          render(true);
         });
       });
     }
@@ -1717,45 +2152,40 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById("clearBtn").classList.remove("visible");
       state.activeCat = "all";
       state.selectedId = id;
-      render();
+      render(true);
       const row = document.querySelector(`.q-row[data-qid="${id}"]`);
       if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function renderCategories() {
-      const q = state.query.trim();
-      const allMatched = DATA.qaItems.filter(it => matches(it, q));
+      const allMatched = DATA.qaItems.filter(it => matches(it, state.query));
       const counts = {};
       DATA.sections.forEach(s => { counts[s.id] = 0; });
       allMatched.forEach(it => { counts[it.sectionId]++; });
 
       const items = [
-        { id: "all", label: "全部场景", count: allMatched.length },
-        ...DATA.sections.map(s => ({ id: s.id, label: s.shortName, count: counts[s.id] || 0 }))
+        { id: "all", label: "全部场景", count: allMatched.length, accent: "#0a84ff" },
+        ...DATA.sections.map(s => ({ id: s.id, label: s.shortName, count: counts[s.id] || 0, accent: s.accent }))
       ];
 
-      document.getElementById("catList").innerHTML = items.map(it => `
-        <li>
-          <button
-            class="cat-btn ${state.activeCat === it.id ? "active" : ""} ${it.count === 0 && it.id !== "all" ? "empty" : ""}"
-            type="button"
-            data-cat="${it.id}"
-          >
-            <span>${it.label}</span>
-            <span class="cat-count">${it.count}</span>
-          </button>
-        </li>
+      const catList = document.getElementById("catList");
+      catList.innerHTML = items.map(it => `
+        <button class="cat-btn ${state.activeCat === it.id ? "active" : ""} ${it.count === 0 && it.id !== "all" ? "empty" : ""}" type="button" data-cat="${it.id}">
+          <span class="cat-left"><span class="cat-dot" style="background:${it.accent}"></span><span>${it.label}</span></span>
+          <span class="cat-count">${it.count}</span>
+        </button>
       `).join("");
 
-      const hbBtn = document.getElementById("handbookNavBtn");
+      const hbBtn = document.getElementById("hbNavBtn");
       hbBtn.classList.toggle("active", state.activeCat === "__handbook__");
+      hbBtn.style.background = state.activeCat === "__handbook__" ? "var(--hl-bg)" : "";
 
-      const mobileCats = [
+      const mobileItems = [
         ...items,
         ...(state.showInternal ? [{ id: "__handbook__", label: "定责 & 红黑榜", count: 2 }] : [])
       ];
-      document.getElementById("mobileCats").innerHTML = mobileCats.map(it => `
-        <button class="m-cat-chip ${state.activeCat === it.id ? "active" : ""}" type="button" data-cat="${it.id}">
+      document.getElementById("mobileCats").innerHTML = mobileItems.map(it => `
+        <button class="m-cat-btn lg-glass ${state.activeCat === it.id ? "active" : ""}" type="button" data-cat="${it.id}">
           ${it.label} · ${it.count}
         </button>
       `).join("");
@@ -1769,40 +2199,30 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               state.selectedId = list[0].id;
             }
           }
-          render();
+          render(true);
         });
       });
+
+      const activeBtn = catList.querySelector(".cat-btn.active");
+      moveCatHl(activeBtn);
     }
 
     function renderHandbookHTML() {
-      const statusBadge = {
-        pass: "badge-green",
-        deny: "badge-red",
-        check: "badge-amber",
-        neutral: "badge-slate"
-      };
+      const stCls = { pass: "st-pass", deny: "st-deny", check: "st-check", neutral: "st-neutral" };
       return `
-        <div class="handbook-view">
+        <div class="hb-stack">
           <div id="hb-matrix">
-            <span class="badge badge-amber" style="margin-bottom:10px">仅内部客服参考</span>
-            <h2 class="hb-title">一眼定责矩阵</h2>
+            <h2 class="hb-h2">一眼定责矩阵</h2>
             <p class="hb-sub">遇到售后先判归属类别，不乱背锅也不错拒。</p>
-            <div class="table-box">
+            <div class="hb-table-wrap">
               <table>
-                <thead>
-                  <tr>
-                    <th>客户反馈现象</th>
-                    <th>常见真实原因</th>
-                    <th>质保界定</th>
-                    <th>标准处理动作</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>客户反馈现象</th><th>常见真实原因</th><th>质保界定</th><th>标准动作</th></tr></thead>
                 <tbody>
                   ${DATA.matrixRows.map(r => `
                     <tr>
                       <td><strong>${r.symptom}</strong></td>
                       <td>${r.cause}</td>
-                      <td><span class="badge ${statusBadge[r.statusType] || 'badge-slate'}">${r.statusLabel}</span></td>
+                      <td><span class="st-pill ${stCls[r.statusType] || 'st-neutral'}">${r.statusLabel}</span></td>
                       <td>${r.action}</td>
                     </tr>
                   `).join("")}
@@ -1810,19 +2230,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               </table>
             </div>
           </div>
-
           <div id="hb-redblack">
-            <h2 class="hb-title">客服沟通红黑榜</h2>
-            <p class="hb-sub">踩雷词直接拉爆纠纷率，统一按推荐口径回复。</p>
-            <div class="table-box">
+            <h2 class="hb-h2">客服沟通红黑榜</h2>
+            <p class="hb-sub">避开高危踩雷表达，统一按推荐口径沟通。</p>
+            <div class="hb-table-wrap">
               <table>
-                <thead>
-                  <tr>
-                    <th>绝对不要说</th>
-                    <th>推荐改成这样说</th>
-                    <th>原因说明</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>绝对不要说</th><th>推荐改成这样说</th><th>原因</th></tr></thead>
                 <tbody>
                   ${DATA.redblackRows.map(r => `
                     <tr>
@@ -1839,247 +2252,254 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       `;
     }
 
-    function renderListAndDetail() {
-      const listEl = document.getElementById("qScroll");
-      const detailEl = document.getElementById("detailCore");
+    function renderListAndDetail(shouldBump = false) {
+      const rowsEl = document.getElementById("qRows");
+      const detailEl = document.getElementById("detailInner");
       const listTitle = document.getElementById("listTitle");
-      const listMeta = document.getElementById("listMeta");
+      const listCount = document.getElementById("listCount");
       const q = state.query.trim();
 
       if (state.activeCat === "__handbook__") {
+        setAccentHex("#ff9500");
         listTitle.textContent = "内部心法";
-        listMeta.textContent = "2 项";
-        listEl.innerHTML = `
-          <div class="q-row selected" data-hb-jump="hb-matrix" role="button" tabindex="0">
-            <div class="q-row-top"><span class="q-id">01</span><span class="q-sec-tag">售后判定</span></div>
-            <div class="q-row-title">一眼定责矩阵</div>
-            <div class="q-row-preview">区分掉订阅、封号、主动退款资金到账与网络问题</div>
+        listCount.textContent = "2 项";
+        rowsEl.innerHTML = `
+          <div class="q-row selected" data-hb="hb-matrix">
+            <div class="q-row-top"><span class="q-id">01</span><span class="q-sec">售后判定</span></div>
+            <div class="q-title">一眼定责矩阵</div>
+            <div class="q-preview">掉订阅、封号、主动退款资金到账与网络问题定责</div>
           </div>
-          <div class="q-row" data-hb-jump="hb-redblack" role="button" tabindex="0">
-            <div class="q-row-top"><span class="q-id">02</span><span class="q-sec-tag">话术规范</span></div>
-            <div class="q-row-title">客服沟通红黑榜</div>
-            <div class="q-row-preview">禁止承诺绝对不封号、禁止甩锅语气与合规边界</div>
+          <div class="q-row" data-hb="hb-redblack">
+            <div class="q-row-top"><span class="q-id">02</span><span class="q-sec">话术规范</span></div>
+            <div class="q-title">客服沟通红黑榜</div>
+            <div class="q-preview">严禁承诺绝不封号、严禁收账号密码与甩锅语气</div>
           </div>
-          <div class="mobile-inline" style="padding:12px 4px">${renderHandbookHTML()}</div>
+          <div class="mobile-inline">${renderHandbookHTML()}</div>
         `;
         detailEl.innerHTML = renderHandbookHTML();
-        listEl.querySelectorAll("[data-hb-jump]").forEach(row => {
+        moveQListHl(rowsEl.querySelector(".q-row.selected"), true);
+        rowsEl.querySelectorAll("[data-hb]").forEach(row => {
           row.addEventListener("click", () => {
-            listEl.querySelectorAll("[data-hb-jump]").forEach(r => r.classList.remove("selected"));
+            rowsEl.querySelectorAll("[data-hb]").forEach(r => r.classList.remove("selected"));
             row.classList.add("selected");
-            const target = document.getElementById(row.dataset.hbJump);
-            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+            moveQListHl(row);
+            const t = document.getElementById(row.dataset.hb);
+            if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
           });
         });
+        if (shouldBump) playDetailBump();
         return;
       }
 
       const items = getFilteredItems();
       const secObj = DATA.sections.find(s => s.id === state.activeCat);
       listTitle.textContent = secObj ? secObj.shortName : (q ? "搜索结果" : "全部场景");
-      listMeta.textContent = items.length + " 条";
+      listCount.textContent = items.length + " 条";
 
-      const isQuickCardSelected = DATA.quickCards.some(c => c.id === state.selectedId);
-      if (!isQuickCardSelected && items.length && !items.some(it => it.id === state.selectedId)) {
+      const isQuickCard = DATA.quickCards.some(c => c.id === state.selectedId);
+      if (!isQuickCard && items.length && !items.some(it => it.id === state.selectedId)) {
         state.selectedId = items[0].id;
       }
 
       if (!items.length) {
-        listEl.innerHTML = `
-          <div class="empty-box">
+        moveQListHl(null);
+        rowsEl.innerHTML = `
+          <div class="empty-state">
             <h3>没找到匹配的话术</h3>
-            <p>试试更短的关键词，如：负载、降智、401、远程、家庭组、对公、自退</p>
-            <button class="btn-mini-view" id="resetEmpty" type="button">查看全部话术</button>
+            <p>换个更短的词试试：负载、select、分流、远程、家庭组、对公、自退</p>
+            <button class="ctl-pill" id="resetEmpty" type="button">查看全部话术</button>
           </div>
         `;
-        listEl.querySelector("#resetEmpty").addEventListener("click", () => {
-          state.query = "";
-          state.activeCat = "all";
-          document.getElementById("searchInput").value = "";
-          document.getElementById("clearBtn").classList.remove("visible");
-          render();
-        });
-        detailEl.innerHTML = `
-          <div class="empty-box" style="margin:auto">
-            <h3>暂无选中话术</h3>
-            <p>清空搜索关键词即可回到全部 ${DATA.qaItems.length} 组客服问答。</p>
-          </div>
-        `;
+        rowsEl.querySelector("#resetEmpty").addEventListener("click", resetFilters);
+        detailEl.innerHTML = `<div class="empty-state" style="margin:auto"><h3>暂无选中话术</h3><p>清空搜索关键词即可回到全部 ${DATA.qaItems.length} 组问答。</p></div>`;
         return;
       }
 
-      listEl.innerHTML = items.map(it => {
-        const isSel = it.id === state.selectedId;
+      rowsEl.innerHTML = items.map(it => {
+        const sel = it.id === state.selectedId;
         return `
-          <div class="q-row ${isSel ? "selected" : ""}" data-qid="${it.id}" role="button" tabindex="0">
+          <div class="q-row ${sel ? "selected" : ""}" data-qid="${it.id}" role="button" tabindex="0">
             <div class="q-row-top">
-              <div class="q-row-tags">
+              <span class="q-meta">
                 <span class="q-id">${it.id}</span>
-                <span class="q-sec-tag">${it.sectionShort}</span>
-              </div>
-              <button class="q-quick-copy" type="button" data-quick-copy="${it.id}">
-                <span data-copy-label>复制</span>
-              </button>
+                <span class="q-sec">${it.sectionShort}</span>
+              </span>
+              <button class="q-copy-mini" type="button" data-qcopy="${it.id}"><span data-copy-label>复制</span></button>
             </div>
-            <div class="q-row-title">${highlight(it.question, q)}</div>
-            <div class="q-row-preview">${highlight(it.preview, q)}</div>
-
-            <!-- Mobile inline expanded content -->
+            <div class="q-title">${highlight(it.question, q)}</div>
+            <div class="q-preview">${highlight(it.preview, q)}</div>
             <div class="mobile-inline">
-              <div class="script-card" style="padding:14px 16px;margin-bottom:10px">
+              <div class="script-well" style="padding:14px 16px;margin-bottom:10px">
                 <div class="script-body" style="font-size:14px">${highlight(it.answerHtml, q)}</div>
               </div>
-              ${it.tipHtml ? `<div class="tip-panel internal-only" style="margin-bottom:10px"><div class="tip-head">内部技巧</div>${it.tipHtml}</div>` : ""}
-              <button class="btn-primary-copy" style="width:100%;justify-content:center" type="button" data-quick-copy="${it.id}">
-                <span data-copy-label>一键复制发送给客户</span>
-              </button>
+              ${it.tipHtml ? `<div class="tip-well internal-only" style="margin-bottom:10px"><div class="tip-well-head">内部技巧</div>${it.tipHtml}</div>` : ""}
+              <button class="copy-cta" style="width:100%;justify-content:center" type="button" data-qcopy="${it.id}"><span data-copy-label>一键复制发给客户</span></button>
             </div>
           </div>
         `;
       }).join("");
 
-      listEl.querySelectorAll(".q-row").forEach(row => {
+      rowsEl.querySelectorAll(".q-row").forEach(row => {
         row.addEventListener("click", e => {
-          if (e.target.closest("[data-quick-copy]")) return;
+          if (e.target.closest("[data-qcopy]")) return;
+          if (state.selectedId === row.dataset.qid) return;
           state.selectedId = row.dataset.qid;
-          renderListAndDetail();
+          rowsEl.querySelectorAll(".q-row").forEach(r => r.classList.toggle("selected", r.dataset.qid === state.selectedId));
+          moveQListHl(row);
+          renderDetailOnly(items, true);
         });
       });
 
-      listEl.querySelectorAll("[data-quick-copy]").forEach(btn => {
+      rowsEl.querySelectorAll("[data-qcopy]").forEach(btn => {
         btn.addEventListener("click", e => {
           e.stopPropagation();
-          const entry = copyMap.get(btn.dataset.quickCopy);
+          const entry = copyMap.get(btn.dataset.qcopy);
           if (entry) copyText(entry.text, btn, entry.label);
         });
       });
 
-      // Render Right Detail Stage
-      if (isQuickCardSelected) {
-        const card = DATA.quickCards.find(c => c.id === state.selectedId);
+      const selRow = rowsEl.querySelector(".q-row.selected");
+      moveQListHl(selRow, !shouldBump);
+      renderDetailOnly(items, shouldBump);
+    }
+
+    function renderDetailOnly(items, shouldBump) {
+      const detailEl = document.getElementById("detailInner");
+      const q = state.query.trim();
+      const quickCard = DATA.quickCards.find(c => c.id === state.selectedId);
+
+      if (quickCard) {
+        setAccentHex(quickCard.color);
         detailEl.innerHTML = `
-          <div class="detail-top">
+          <div class="detail-head">
             <div>
-              <div class="detail-eyebrow">
-                <span class="badge ${card.id === "card-a" ? "badge-red" : "badge-green"}">${card.badge}</span>
-                <span class="kbd">${card.code}</span>
+              <div class="detail-badges">
+                <span class="tag-pill">${quickCard.badge}</span>
+                <span class="tag-pill-muted">${quickCard.code}</span>
               </div>
-              <h1 class="detail-title">${card.title}</h1>
+              <h1 class="detail-title">${quickCard.title}</h1>
             </div>
           </div>
-          <div class="script-card">
-            <div class="script-head">
-              <span class="script-label">直接发送给客户的完整文案</span>
-              <button class="btn-primary-copy" type="button" id="stageCopyBtn">
+          <div class="script-well">
+            <div class="script-bar">
+              <span class="script-bar-label">直接发送给客户的完整文案</span>
+              <button class="copy-cta" id="stageCopy" type="button">
                 <span data-copy-label>一键复制话术</span>
-                <span class="btn-circle">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                </span>
+                <span class="copy-cta-orb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
               </button>
             </div>
-            <div class="script-body">${card.html}</div>
+            <div class="script-body">${quickCard.html}</div>
           </div>
           <div class="detail-foot">
-            <span>建议在微信 / 企业微信中设为快捷短语 ${card.code}</span>
-            <span>自动输出干净纯文本</span>
+            <span>建议在微信 / 企微存为快捷短语 ${quickCard.code}</span>
+            <span>自动复制为干净纯文本</span>
           </div>
         `;
-        detailEl.querySelector("#stageCopyBtn").addEventListener("click", function () {
-          copyText(card.copyText, this, card.title);
+        detailEl.querySelector("#stageCopy").addEventListener("click", function () {
+          copyText(quickCard.copyText, this, quickCard.title);
         });
+        if (shouldBump) playDetailBump();
         return;
       }
 
       const curIdx = items.findIndex(it => it.id === state.selectedId);
       const cur = items[curIdx] || items[0];
-      const prevItem = curIdx > 0 ? items[curIdx - 1] : null;
-      const nextItem = curIdx < items.length - 1 ? items[curIdx + 1] : null;
+      const prev = curIdx > 0 ? items[curIdx - 1] : null;
+      const next = curIdx < items.length - 1 ? items[curIdx + 1] : null;
+      setAccentHex(cur.accent);
 
       detailEl.innerHTML = `
-        <div class="detail-top">
+        <div class="detail-head">
           <div>
-            <div class="detail-eyebrow">
-              <span class="badge ${toneBadge[cur.tone] || "badge-slate"}">${cur.sectionShort}</span>
-              <span class="kbd">${cur.id}</span>
+            <div class="detail-badges">
+              <span class="tag-pill">${cur.sectionShort}</span>
+              <span class="tag-pill-muted">${cur.id}</span>
             </div>
             <h1 class="detail-title">${highlight(cur.question, q)}</h1>
           </div>
-          <div class="detail-nav-btns">
-            <button class="icon-btn" id="prevBtn" type="button" title="上一条 (↑)" ${prevItem ? "" : "disabled"}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+          <div class="ctl-group">
+            <button class="ctl-btn" id="prevBtn" type="button" title="上一条 (↑)" ${prev ? "" : "disabled"}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
             </button>
-            <button class="icon-btn" id="nextBtn" type="button" title="下一条 (↓)" ${nextItem ? "" : "disabled"}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            <button class="ctl-btn" id="nextBtn" type="button" title="下一条 (↓)" ${next ? "" : "disabled"}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </button>
           </div>
         </div>
 
         ${cur.secTip ? `<div class="sec-alert internal-only"><strong>专题提醒：</strong>${cur.secTip}</div>` : ""}
 
-        <div class="script-card">
-          <div class="script-head">
-            <span class="script-label">可直接发送给客户</span>
-            <button class="btn-primary-copy" type="button" id="stageCopyBtn">
+        <div class="script-well">
+          <div class="script-bar">
+            <span class="script-bar-label">可直接发送给客户</span>
+            <button class="copy-cta" id="stageCopy" type="button">
               <span data-copy-label>复制话术</span>
-              <span class="btn-circle">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              </span>
+              <span class="copy-cta-orb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
             </button>
           </div>
           <div class="script-body">${highlight(cur.answerHtml, q)}</div>
         </div>
 
-        ${cur.tipHtml ? `
-          <div class="tip-panel internal-only">
-            <div class="tip-head">客服内部技巧（不要发给客户）</div>
-            ${highlight(cur.tipHtml, q)}
-          </div>
-        ` : ""}
+        ${cur.tipHtml ? `<div class="tip-well internal-only"><div class="tip-well-head">客服内部技巧（不要发给客户）</div>${highlight(cur.tipHtml, q)}</div>` : ""}
 
         <div class="detail-foot">
-          <span>支持键盘 <span class="kbd">↑</span> <span class="kbd">↓</span> 切换条目 · <span class="kbd">/</span> 快速搜词</span>
+          <span>键盘 ↑ ↓ 切题 · / 唤起液态搜索</span>
           <span>${curIdx + 1} / ${items.length}</span>
         </div>
       `;
 
-      detailEl.querySelector("#stageCopyBtn").addEventListener("click", function () {
+      detailEl.querySelector("#stageCopy").addEventListener("click", function () {
         copyText(cur.copyText, this, cur.id + " " + cur.question);
       });
-
-      if (prevItem) {
-        detailEl.querySelector("#prevBtn").addEventListener("click", () => {
-          state.selectedId = prevItem.id;
-          renderListAndDetail();
-          const row = document.querySelector(`.q-row[data-qid="${prevItem.id}"]`);
-          if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-      }
-      if (nextItem) {
-        detailEl.querySelector("#nextBtn").addEventListener("click", () => {
-          state.selectedId = nextItem.id;
-          renderListAndDetail();
-          const row = document.querySelector(`.q-row[data-qid="${nextItem.id}"]`);
-          if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-      }
+      if (prev) detailEl.querySelector("#prevBtn").addEventListener("click", () => selectById(prev.id));
+      if (next) detailEl.querySelector("#nextBtn").addEventListener("click", () => selectById(next.id));
+      if (shouldBump) playDetailBump();
     }
 
-    function render() {
+    function selectById(id) {
+      state.selectedId = id;
+      const items = getFilteredItems();
+      const rowsEl = document.getElementById("qRows");
+      rowsEl.querySelectorAll(".q-row").forEach(r => r.classList.toggle("selected", r.dataset.qid === id));
+      const row = rowsEl.querySelector(`.q-row[data-qid="${id}"]`);
+      if (row) {
+        moveQListHl(row);
+        row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      renderDetailOnly(items, true);
+    }
+
+    function resetFilters() {
+      state.query = "";
+      state.activeCat = "all";
+      state.selectedId = DATA.qaItems[0]?.id || null;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearBtn").classList.remove("visible");
+      LiquidSearch.setOpen(false);
+      render(true);
+    }
+
+    function render(shouldBump = false) {
       renderCategories();
-      renderListAndDetail();
+      renderListAndDetail(shouldBump);
     }
 
-    // Bind controls
+    /* ================= 交互事件绑定 ================= */
     const searchInput = document.getElementById("searchInput");
     const clearBtn = document.getElementById("clearBtn");
+
+    searchInput.addEventListener("focus", () => LiquidSearch.setOpen(true));
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#searchStage") && !searchInput.value.trim()) {
+        LiquidSearch.setOpen(false);
+      }
+    });
 
     searchInput.addEventListener("input", () => {
       state.query = searchInput.value;
       clearBtn.classList.toggle("visible", state.query.length > 0);
-      if (state.activeCat === "__handbook__" && state.query.trim()) {
-        state.activeCat = "all";
-      }
-      render();
+      if (state.activeCat === "__handbook__" && state.query.trim()) state.activeCat = "all";
+      render(false);
     });
 
     clearBtn.addEventListener("click", () => {
@@ -2087,48 +2507,81 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       searchInput.value = "";
       clearBtn.classList.remove("visible");
       searchInput.focus();
-      render();
+      render(false);
+    });
+
+    // 吐出来的 3 枚液态热词胶囊点击直接搜词
+    document.querySelectorAll(".goo-chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const hot = btn.dataset.hot;
+        searchInput.value = hot;
+        state.query = hot;
+        clearBtn.classList.add("visible");
+        if (state.activeCat === "__handbook__") state.activeCat = "all";
+        document.querySelectorAll(".goo-chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+        render(true);
+      });
+    });
+
+    // 液态操作菜单选项
+    document.querySelectorAll("[data-menu-act]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.menuAct;
+        if (act === "internal") {
+          state.showInternal = !state.showInternal;
+          document.body.classList.toggle("hide-internal", !state.showInternal);
+          document.getElementById("menuCheckInternal").style.opacity = state.showInternal ? "1" : "0.15";
+          document.getElementById("menuTriggerBtn").classList.toggle("client-safe", !state.showInternal);
+          btn.classList.toggle("active", state.showInternal);
+          if (!state.showInternal && state.activeCat === "__handbook__") state.activeCat = "all";
+          render(false);
+          showToast(state.showInternal ? "已开启内部技巧视图" : "已隐藏内部技巧（对外展示安全）");
+        } else if (act === "handbook") {
+          if (!state.showInternal) {
+            state.showInternal = true;
+            document.body.classList.remove("hide-internal");
+            document.getElementById("menuCheckInternal").style.opacity = "1";
+            document.getElementById("menuTriggerBtn").classList.remove("client-safe");
+          }
+          state.activeCat = "__handbook__";
+          render(true);
+        } else if (act === "copy-a") {
+          const e = copyMap.get("card-a");
+          if (e) copyText(e.text, null, e.label);
+        } else if (act === "copy-b") {
+          const e = copyMap.get("card-b");
+          if (e) copyText(e.text, null, e.label);
+        }
+        LiquidMenu.setOpen(false);
+      });
     });
 
     document.getElementById("brandHome").addEventListener("click", e => {
       e.preventDefault();
-      state.query = "";
-      state.activeCat = "all";
-      state.selectedId = DATA.qaItems[0]?.id || null;
-      searchInput.value = "";
-      clearBtn.classList.remove("visible");
-      render();
+      resetFilters();
     });
 
-    const toggleInternal = document.getElementById("toggleInternal");
-    toggleInternal.addEventListener("click", () => {
-      state.showInternal = !state.showInternal;
-      document.body.classList.toggle("hide-internal", !state.showInternal);
-      toggleInternal.classList.toggle("active", state.showInternal);
-      if (!state.showInternal && state.activeCat === "__handbook__") {
-        state.activeCat = "all";
-      }
-      render();
-      showToast(state.showInternal ? "已开启内部技巧视图" : "已隐藏内部技巧（可安心向客户展示）");
-    });
-
-    // Keyboard workflow
     document.addEventListener("keydown", e => {
       const inInput = document.activeElement === searchInput;
       if ((e.key === "/" && !inInput) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
         e.preventDefault();
         searchInput.focus();
         searchInput.select();
+        LiquidSearch.setOpen(true);
         return;
       }
-      if (e.key === "Escape" && inInput) {
-        if (searchInput.value) {
-          state.query = "";
-          searchInput.value = "";
-          clearBtn.classList.remove("visible");
-          render();
-        } else {
-          searchInput.blur();
+      if (e.key === "Escape") {
+        if (state.menuOpen) LiquidMenu.setOpen(false);
+        if (inInput) {
+          if (searchInput.value) {
+            state.query = "";
+            searchInput.value = "";
+            clearBtn.classList.remove("visible");
+            render(false);
+          } else {
+            searchInput.blur();
+            LiquidSearch.setOpen(false);
+          }
         }
         return;
       }
@@ -2137,21 +2590,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         if (!items.length) return;
         e.preventDefault();
         const idx = items.findIndex(it => it.id === state.selectedId);
-        const nextIdx = e.key === "ArrowDown"
-          ? Math.min(items.length - 1, idx + 1)
-          : Math.max(0, idx - 1);
-        state.selectedId = items[nextIdx].id;
-        renderListAndDetail();
-        const row = document.querySelector(`.q-row[data-qid="${state.selectedId}"]`);
-        if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const nextIdx = e.key === "ArrowDown" ? Math.min(items.length - 1, idx + 1) : Math.max(0, idx - 1);
+        selectById(items[nextIdx].id);
       }
     });
 
     // Init
-    document.getElementById("brandStats").textContent = DATA.qaItems.length + " 组全场景话术";
+    document.getElementById("brandStats").textContent = DATA.qaItems.length + " 组话术";
     renderShortcuts();
-    renderMustCards();
-    render();
+    renderMustStack();
+    render(false);
   </script>
 </body>
 </html>
