@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 代充客服一问一答手册 — 全场景话术与实战技巧</title>
+  <meta name="description" content="ChatGPT、Claude、Gemini、Cursor、Grok 等海外 AI 会员代充全场景客服问答话术库，支持极速检索与一键复制。" />
+  <style>
+    :root {
+      --bg-canvas: #FBFBFA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F7F6F3;
+      --bg-hover: #F3F2EE;
+      --text-primary: #111111;
+      --text-body: #2F3437;
+      --text-muted: #787774;
+      --border: #EAEAEA;
+      --border-strong: #D9D8D4;
+
+      /* Muted Pastels */
+      --red-bg: #FDEBEC;
+      --red-fg: #9F2F2D;
+      --blue-bg: #E1F3FE;
+      --blue-fg: #1F6C9F;
+      --green-bg: #EDF3EC;
+      --green-fg: #346538;
+      --yellow-bg: #FBF3DB;
+      --yellow-fg: #956400;
+      --neutral-bg: #F1F0EC;
+      --neutral-fg: #52514E;
+
+      --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      --font-serif: "Newreader", "Georgia", "Songti SC", "Noto Serif SC", serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --topbar-h: 60px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--topbar-h) + 20px);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-body);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Top sticky bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: rgba(251, 251, 250, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--text-primary);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 72px 0 36px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-surface);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--text-primary);
+    }
+
+    .search-right {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .clear-btn {
+      display: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+
+    .clear-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      line-height: 1.4;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg-surface);
+      color: var(--text-body);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--text-primary);
+      border-radius: 5px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 140ms ease, transform 120ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: #2C2C2C;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary.copied,
+    .btn-copy.copied {
+      background: var(--green-bg);
+      border-color: #C7DEC4;
+      color: var(--green-fg);
+    }
+
+    /* Main Shell */
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 36px 24px 96px;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 24px);
+      max-height: calc(100vh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .sidebar-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 10px 10px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0 0 24px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-body);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    .nav-btn.muted {
+      opacity: 0.42;
+    }
+
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 1px 6px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active .nav-count {
+      background: var(--neutral-bg);
+      color: var(--text-primary);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 10px;
+    }
+
+    /* Mobile category rail */
+    .mobile-rail {
+      display: none;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .rail-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-body);
+      font-size: 12.5px;
+      padding: 5px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+
+    .rail-chip.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    /* Content column */
+    .content {
+      min-width: 0;
+      max-width: 920px;
+    }
+
+    /* Editorial Hero */
+    .hero {
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .pill-blue { background: var(--blue-bg); color: var(--blue-fg); }
+    .pill-red { background: var(--red-bg); color: var(--red-fg); }
+    .pill-green { background: var(--green-bg); color: var(--green-fg); }
+    .pill-yellow { background: var(--yellow-bg); color: var(--yellow-fg); }
+    .pill-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 3.4vw, 36px);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .hero-desc {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      max-width: 680px;
+    }
+
+    /* Quick Shortcut Bar */
+    .shortcut-bar {
+      margin-bottom: 28px;
+      padding: 16px 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .shortcut-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .shortcut-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shortcut-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .shortcut-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .shortcut-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      border-radius: 5px;
+      padding: 5px 9px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--text-body);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+    }
+
+    .shortcut-btn:hover {
+      border-color: var(--text-primary);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .shortcut-btn:active {
+      transform: scale(0.98);
+    }
+
+    .shortcut-cmd {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .shortcut-btn.copied {
+      background: var(--green-bg);
+      border-color: #C7DEC4;
+      color: var(--green-fg);
+    }
+
+    .shortcut-btn.copied .shortcut-cmd {
+      color: var(--green-fg);
+    }
+
+    /* Bento Quick Cards */
+    .bento-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .quick-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 200ms ease, border-color 200ms ease;
+    }
+
+    .quick-card:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      border-color: var(--border-strong);
+    }
+
+    .quick-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quick-card-title {
+      margin: 6px 0 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .quick-card-body {
+      flex: 1;
+      font-size: 13.5px;
+      color: var(--text-body);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .quick-card-body p {
+      margin: 0 0 8px;
+    }
+
+    .quick-card-body p:last-child,
+    .quick-card-body ol:last-child,
+    .quick-card-body ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .quick-card-body ol,
+    .quick-card-body ul {
+      margin: 4px 0 8px;
+      padding-left: 18px;
+    }
+
+    .quick-card-body li {
+      margin-bottom: 4px;
+    }
+
+    .quick-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Filter Status Banner */
+    .filter-status {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-body);
+    }
+
+    .filter-status.visible {
+      display: flex;
+    }
+
+    .filter-status strong {
+      color: var(--text-primary);
+    }
+
+    /* Section Block */
+    .qa-section {
+      margin-bottom: 48px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .section-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .section-tip {
+      margin: 14px 0 6px;
+      padding: 11px 14px;
+      border: 1px solid #EFE2BA;
+      background: var(--yellow-bg);
+      color: var(--yellow-fg);
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    /* Editorial Accordion QA Items */
+    .qa-item {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      transition: background-color 140ms ease;
+    }
+
+    .qa-item.hidden {
+      display: none;
+    }
+
+    .qa-trigger {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--font-sans);
+    }
+
+    .qa-q-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .qa-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      min-width: 32px;
+    }
+
+    .qa-question {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+    }
+
+    .qa-toggle-icon {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
+    .qa-body {
+      margin-top: 14px;
+      padding-left: 44px;
+    }
+
+    .qa-item.collapsed .qa-body {
+      display: none;
+    }
+
+    .answer-box {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .answer-box:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+    }
+
+    .answer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .answer-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .btn-copy {
+      height: 27px;
+      padding: 0 10px;
+      border: 1px solid var(--text-primary);
+      border-radius: 4px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 130ms ease, transform 120ms ease;
+    }
+
+    .btn-copy:hover {
+      background: #333333;
+    }
+
+    .btn-copy:active {
+      transform: scale(0.98);
+    }
+
+    .answer-content {
+      font-size: 14.5px;
+      color: var(--text-body);
+      line-height: 1.72;
+    }
+
+    .answer-content p {
+      margin: 0 0 10px;
+    }
+
+    .answer-content p:last-child,
+    .answer-content ul:last-child,
+    .answer-content ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .answer-content ul,
+    .answer-content ol {
+      margin: 6px 0 10px;
+      padding-left: 20px;
+    }
+
+    .answer-content li {
+      margin-bottom: 5px;
+    }
+
+    .answer-content strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .answer-content code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .tip-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid #C8B478;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #5C5544;
+      line-height: 1.6;
+    }
+
+    .tip-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--yellow-fg);
+      background: var(--yellow-bg);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      display: inline-block;
+      vertical-align: 1px;
+    }
+
+    .tip-box p {
+      margin: 0 0 6px;
+      display: inline;
+    }
+
+    .tip-box ol,
+    .tip-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    /* Hide internal guidance when client-safe mode is active */
+    body.hide-internal .internal-only {
+      display: none !important;
+    }
+
+    /* Tables (Section 9) */
+    .handbook-block {
+      margin-bottom: 36px;
+    }
+
+    .handbook-sub {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 22px 0 12px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody td code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-subtle);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .bad-cell {
+      color: var(--red-fg);
+      background: #FFF9F9;
+    }
+
+    .good-cell {
+      color: var(--green-fg);
+      background: #F9FCF9;
+    }
+
+    /* Search highlight */
+    mark.hl {
+      background: var(--yellow-bg);
+      color: var(--text-primary);
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 56px 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 64px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Back to top */
+    .back-top {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 30;
+    }
+
+    .back-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .back-top:hover {
+      background: var(--bg-subtle);
+      border-color: var(--text-primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .shell {
+        grid-template-columns: 1fr;
+        gap: 0;
+        padding: 24px 16px 80px;
+      }
+      .sidebar {
+        display: none;
+      }
+      .mobile-rail {
+        display: flex;
+      }
+      .bento-cards {
+        grid-template-columns: 1fr;
+      }
+      .qa-body {
+        padding-left: 0;
+      }
+      .topbar-inner {
+        padding: 0 14px;
+        gap: 10px;
+      }
+      .brand-title {
+        display: none;
+      }
+      .search-wrap {
+        max-width: none;
+      }
+      .kbd-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .btn-ghost span.btn-label {
+        display: none;
+      }
+      .hero h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">QA</span>
+        <span class="brand-title">AI 代充客服手册</span>
+      </a>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="搜索问题、报错词、场景（如：降智、401、Claude、锁区、开票、Q20）"
+          autocomplete="off"
+        />
+        <div class="search-right">
+          <button id="clearSearch" class="clear-btn" type="button" title="清空搜索">清空</button>
+          <kbd class="kbd-hint">/</kbd>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="toggleCollapse" class="btn-ghost" type="button" title="展开或折叠全部问答">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          <span class="btn-label" id="collapseLabel">收起答案</span>
+        </button>
+        <button id="toggleInternal" class="btn-ghost active" type="button" title="切换是否显示内部客服技巧、定责表与红黑榜">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="btn-label" id="internalLabel">内部技巧：开</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobileRail" class="mobile-rail" aria-label="场景分类"></nav>
+
+  <div id="top" class="shell">
+    <aside class="sidebar" aria-label="手册目录">
+      <p class="sidebar-label">场景筛选</p>
+      <ul id="sidebarNav" class="nav-list"></ul>
+      <div class="sidebar-divider internal-only"></div>
+      <p class="sidebar-label internal-only">内部参考</p>
+      <ul class="nav-list internal-only">
+        <li>
+          <button class="nav-btn" type="button" data-jump="#sec-matrix">
+            <span>一眼定责矩阵</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-btn" type="button" data-jump="#sec-redblack">
+            <span>沟通红黑榜</span>
+          </button>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <section class="hero">
+        <div class="hero-meta">
+          <span class="pill pill-green">正价充值口径</span>
+          <span class="pill pill-blue" id="totalBadge">63 组高频问答</span>
+          <span class="pill pill-neutral">支持一键复制纯文本</span>
+        </div>
+        <h1>AI 会员代充客服一问一答手册</h1>
+        <p class="hero-desc">
+          覆盖 ChatGPT（Plus / Pro / Codex）、Claude（Pro / Max / Claude Code）、Gemini（AI Pro / Ultra）、Cursor、Grok 全生命周期售前、发货、报错排查与售后纠纷处理。点击任意话术按钮即可复制为无 Markdown 标记的干净微信文本。
+        </p>
+      </section>
+
+      <section class="shortcut-bar" aria-label="高频快捷短语">
+        <div class="shortcut-head">
+          <div class="shortcut-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            高频快捷指令（单击直接复制话术）
+          </div>
+          <span class="shortcut-hint">按 <kbd>/</kbd> 快速搜词</span>
+        </div>
+        <div id="shortcutGrid" class="shortcut-grid"></div>
+      </section>
+
+      <section id="quickCardsSection" class="bento-cards" aria-label="置顶必发卡片"></section>
+
+      <div id="filterStatus" class="filter-status">
+        <span id="filterSummary"></span>
+        <button id="resetFilter" class="btn-ghost" type="button">重置筛选</button>
+      </div>
+
+      <div id="qaContainer"></div>
+
+      <div id="emptyState" class="empty-state">
+        <h3>没有找到匹配的话术</h3>
+        <p>试试更短的关键词，例如：负载、降智、401、Claude、锁区、开票、退款、2FA。</p>
+        <button id="emptyReset" class="btn-primary" type="button">查看全部话术</button>
+      </div>
+
+      <section id="internalHandbook" class="qa-section internal-only">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-num">09</span>
+            <h2>客服实战心法与避坑技巧</h2>
+            <span class="pill pill-yellow">仅内部培训参考</span>
+          </div>
+        </div>
+
+        <div id="sec-matrix" class="handbook-block">
+          <h3 class="handbook-sub">1. 一眼定责矩阵（遇到售后先判类别，不乱背锅也不错拒）</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>客户反馈现象</th>
+                  <th>常见真实原因</th>
+                  <th>质保界定</th>
+                  <th>标准处理动作</th>
+                </tr>
+              </thead>
+              <tbody id="matrixBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-redblack" class="handbook-block">
+          <h3 class="handbook-sub">2. 客服沟通红黑榜（千万别踩的坑）</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>绝对不要说</th>
+                  <th>推荐改成这样说</th>
+                  <th>原因说明</th>
+                </tr>
+              </thead>
+              <tbody id="redblackBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>AI 代充客服实战答题手册 · 本地零依赖单页版</span>
+        <span>右上角可一键关闭「内部技巧」，方便直接向客户展示屏幕</span>
+      </footer>
+    </main>
+  </div>
+
+  <button id="backTop" class="back-top" type="button" aria-label="回到顶部" title="回到顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const MANUAL_DATA = {"quickCards": [{"id": "card-a", "code": "/须知", "badge": "成交前留痕", "title": "下单前必发须知（成交前发一次，留底防扯皮）", "copyText": "您好，下单前跟您同步几个重要说明，确认没问题咱们就安排：\n1. 本店均为正价充值，非黑卡/漏洞卡。如遇非人为原因导致订阅失效，按剩余天数为您提供质保～\n2. 海外模型封号大多由本地网络环境和使用行为导致，封号不在质保范围内（正常使用一般不会封号，Claude 风控极严除外，请谨慎评估）。\n3. ⚠️ 请勿发送色情、涉儿童、政治、暴力、逆向渗透等敏感违规内容，很容易触发封号。\n4. 充值成功后，请勿在账号内自行点击退款；用户自己主动点击退款的，不提供质保服务。\n5. 虚拟商品充值到账后不支持无理由退款，请确认账号和套餐无误哦～", "html": "<p>您好，下单前跟您同步几个重要说明，确认没问题咱们就安排：</p>\n<ol>\n<li>本店均为正价充值，非黑卡/漏洞卡。如遇非人为原因导致订阅失效，按剩余天数为您提供质保～</li>\n<li>海外模型封号大多由本地网络环境和使用行为导致，封号不在质保范围内（正常使用一般不会封号，Claude 风控极严除外，请谨慎评估）。</li>\n<li>⚠️ 请勿发送色情、涉儿童、政治、暴力、逆向渗透等敏感违规内容，很容易触发封号。</li>\n<li>充值成功后，请勿在账号内自行点击退款；用户自己主动点击退款的，不提供质保服务。</li>\n<li>虚拟商品充值到账后不支持无理由退款，请确认账号和套餐无误哦～</li>\n</ol>"}, {"id": "card-b", "code": "/结单", "badge": "发货后必发", "title": "发货完成标准结单语（充完必发）", "copyText": "老板，您的【[套餐名称]】已经正价充值完成啦！✅\n您可以刷新网页或重新登录确认一下会员状态～\n\n使用小贴士：\n1. 网络建议固定使用稳定的代理节点，不要频繁跨国切换（不用刻意买顶级家宽，常规稳定代理即可）。\n2. ⚠️ 请勿发送色情、涉儿童、政治、暴力、逆向渗透等敏感违规内容，避免触发官方风控。\n3. 请勿在账号后台自行点击退款（主动点击退款会失去质保）。\n4. 建议定期备份重要对话与资料。使用中遇到加载慢、报错等问题随时找我排查～", "html": "<p>老板，您的【[套餐名称]】已经正价充值完成啦！✅<br>您可以刷新网页或重新登录确认一下会员状态～</p>\n<p>使用小贴士：</p>\n<ol>\n<li>网络建议固定使用稳定的代理节点，不要频繁跨国切换（不用刻意买顶级家宽，常规稳定代理即可）。</li>\n<li>⚠️ 请勿发送色情、涉儿童、政治、暴力、逆向渗透等敏感违规内容，避免触发官方风控。</li>\n<li>请勿在账号后台自行点击退款（主动点击退款会失去质保）。</li>\n<li>建议定期备份重要对话与资料。使用中遇到加载慢、报错等问题随时找我排查～</li>\n</ol>"}], "sections": [{"id": "sec-1", "num": "一", "title": "售前咨询与信任建立", "shortName": "售前咨询", "tone": "blue", "tip": ""}, {"id": "sec-2", "num": "二", "title": "下单发货与操作配合", "shortName": "发货配合", "tone": "blue", "tip": ""}, {"id": "sec-3", "num": "三", "title": "ChatGPT（Plus / Pro / Codex）高频问题与近期故障", "shortName": "ChatGPT 专题", "tone": "green", "tip": ""}, {"id": "sec-4", "num": "四", "title": "Claude（Pro / Max / Claude Code）高频问题与强风控专题", "shortName": "Claude 风控", "tone": "red", "tip": "<strong>Claude 是整个行业风控最变态、封号率最高的平台，没有之一！</strong> 售前一定要把风险说透，宁可少成交一单，绝不埋一颗售后雷。"}, {"id": "sec-5", "num": "五", "title": "Gemini（AI Pro / Ultra / Google One）高频问题", "shortName": "Gemini 专题", "tone": "yellow", "tip": ""}, {"id": "sec-6", "num": "六", "title": "Cursor / Grok（SuperGrok）等其他热门 AI 高频问题", "shortName": "Cursor / Grok", "tone": "neutral", "tip": ""}, {"id": "sec-7", "num": "七", "title": "网络环境与合规使用防封指南", "shortName": "网络与合规", "tone": "yellow", "tip": ""}, {"id": "sec-8", "num": "八", "title": "售后、掉订阅、封号、退款与纠纷处置", "shortName": "售后与纠纷", "tone": "red", "tip": ""}], "qaItems": [{"id": "Q1", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "你们是正价充值吗？为什么比网上有些低价店贵？", "answerHtml": "<p>您好，本店均为正规渠道正价充值，不走黑卡、盗刷卡或漏洞激活码。<br>网上明显低于官价很多的，大多是黑卡、合租拼车或短期薅来的兑换码，很容易几天就掉订阅，严重的还会连带把您的主账号一起封掉。<br>咱们正价充图的就是省心、稳当，万一订阅非人为失效，我们也会按剩余天数给您质保～</p>", "copyText": "您好，本店均为正规渠道正价充值，不走黑卡、盗刷卡或漏洞激活码。\n网上明显低于官价很多的，大多是黑卡、合租拼车或短期薅来的兑换码，很容易几天就掉订阅，严重的还会连带把您的主账号一起封掉。\n咱们正价充图的就是省心、稳当，万一订阅非人为失效，我们也会按剩余天数给您质保～", "tipHtml": "<p>别贬低具体同行，只点破“远低于官价 = 黑卡/拼车/高掉单风险”的底层逻辑，顺势强化“正价 + 按剩余天数质保”。</p>", "searchIndex": "q1 你们是正价充值吗？为什么比网上有些低价店贵？ 您好，本店均为正规渠道正价充值，不走黑卡、盗刷卡或漏洞激活码。\n网上明显低于官价很多的，大多是黑卡、合租拼车或短期薅来的兑换码，很容易几天就掉订阅，严重的还会连带把您的主账号一起封掉。\n咱们正价充图的就是省心、稳当，万一订阅非人为失效，我们也会按剩余天数给您质保～ 别贬低具体同行，只点破“远低于官价 = 黑卡/拼车/高掉单风险”的底层逻辑，顺势强化“正价 + 按剩余天数质保”。 售前咨询与信任建立"}, {"id": "Q2", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "支持哪些平台的代充？怎么选套餐？", "answerHtml": "<p>目前主流海外 AI 会员基本都支持，包括：</p>\n<ul>\n<li><strong>ChatGPT</strong>：Plus / Pro（20x / 50x 档位，美区专卡一卡一号）</li>\n<li><strong>Claude</strong>：Pro / Max（5x / 20x）</li>\n<li><strong>Gemini</strong>：AI Pro / Ultra（美区 iOS 充值）</li>\n<li><strong>编程与其他</strong>：Cursor（Pro / Ultra）、Grok（SuperGrok）等</li>\n</ul>\n<p>您可以告诉我您主要拿来做什么（日常问答、写代码、深度研究、还是团队用），我帮您推荐最划算的档位～</p>", "copyText": "目前主流海外 AI 会员基本都支持，包括：\n- ChatGPT：Plus / Pro（20x / 50x 档位，美区专卡一卡一号）\n- Claude：Pro / Max（5x / 20x）\n- Gemini：AI Pro / Ultra（美区 iOS 充值）\n- 编程与其他：Cursor（Pro / Ultra）、Grok（SuperGrok）等\n\n您可以告诉我您主要拿来做什么（日常问答、写代码、深度研究、还是团队用），我帮您推荐最划算的档位～", "tipHtml": "<p>先问用途再推档位，能顺带判断对方是不是重度开发者（好推 Pro/Max 高客单价），也能提前识别是不是要用 Claude Code 这种高风控场景。</p>", "searchIndex": "q2 支持哪些平台的代充？怎么选套餐？ 目前主流海外 ai 会员基本都支持，包括：\n- chatgpt：plus / pro（20x / 50x 档位，美区专卡一卡一号）\n- claude：pro / max（5x / 20x）\n- gemini：ai pro / ultra（美区 ios 充值）\n- 编程与其他：cursor（pro / ultra）、grok（supergrok）等\n\n您可以告诉我您主要拿来做什么（日常问答、写代码、深度研究、还是团队用），我帮您推荐最划算的档位～ 先问用途再推档位，能顺带判断对方是不是重度开发者（好推 pro/max 高客单价），也能提前识别是不是要用 claude code 这种高风控场景。 售前咨询与信任建立"}, {"id": "Q3", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "原号直充和成品号有什么区别？推荐哪种？", "answerHtml": "<ul>\n<li><strong>原号直充</strong>：直接充到您自己的账号里，历史记录、设置、邮箱控制权全在您手里，后续续费也方便，最推荐。</li>\n<li><strong>成品号</strong>：我们提供现成注册并充好的账号，适合懒得注册或不想动自己主力号（比如主力 Google 账号存了很多网盘照片）的老板。</li>\n</ul>\n<p>如果您已经有干净的常用号，优先原号直充；如果担心主力谷歌号受影响，建议新开一个小号来充，数据隔离更安心。</p>", "copyText": "- 原号直充：直接充到您自己的账号里，历史记录、设置、邮箱控制权全在您手里，后续续费也方便，最推荐。\n- 成品号：我们提供现成注册并充好的账号，适合懒得注册或不想动自己主力号（比如主力 Google 账号存了很多网盘照片）的老板。\n\n如果您已经有干净的常用号，优先原号直充；如果担心主力谷歌号受影响，建议新开一个小号来充，数据隔离更安心。", "tipHtml": "<p>给买 Gemini 的客户主动提醒“别拿存了重要相册/网盘的主力谷歌号冒险”，专业度瞬间拉满。</p>", "searchIndex": "q3 原号直充和成品号有什么区别？推荐哪种？ - 原号直充：直接充到您自己的账号里，历史记录、设置、邮箱控制权全在您手里，后续续费也方便，最推荐。\n- 成品号：我们提供现成注册并充好的账号，适合懒得注册或不想动自己主力号（比如主力 google 账号存了很多网盘照片）的老板。\n\n如果您已经有干净的常用号，优先原号直充；如果担心主力谷歌号受影响，建议新开一个小号来充，数据隔离更安心。 给买 gemini 的客户主动提醒“别拿存了重要相册/网盘的主力谷歌号冒险”，专业度瞬间拉满。 售前咨询与信任建立"}, {"id": "Q4", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "代充需要提供账号密码吗？安全吗？", "answerHtml": "<p>不同产品的充值方式不一样：</p>\n<ul>\n<li><strong>免密方式</strong>（如提取支付链接/授权信息）：全程不需要您提供密码，您自己登录操作即可。</li>\n<li><strong>需要登录代付的套餐</strong>（如部分专卡直充、iOS 充值）：仅用于帮您完成当次付款，<strong>不会查看或改动您的聊天记录和隐私信息</strong>。充完后您可以第一时间修改密码或检查登录设备，非常安全。</li>\n</ul>", "copyText": "不同产品的充值方式不一样：\n- 免密方式（如提取支付链接/授权信息）：全程不需要您提供密码，您自己登录操作即可。\n- 需要登录代付的套餐（如部分专卡直充、iOS 充值）：仅用于帮您完成当次付款，不会查看或改动您的聊天记录和隐私信息。充完后您可以第一时间修改密码或检查登录设备，非常安全。", "tipHtml": "<p>不要把话说死成“所有产品都免密”，按实际商品发货方式如实说；重点强调“充完立刻改密自检”，最能打消疑虑。</p>", "searchIndex": "q4 代充需要提供账号密码吗？安全吗？ 不同产品的充值方式不一样：\n- 免密方式（如提取支付链接/授权信息）：全程不需要您提供密码，您自己登录操作即可。\n- 需要登录代付的套餐（如部分专卡直充、ios 充值）：仅用于帮您完成当次付款，不会查看或改动您的聊天记录和隐私信息。充完后您可以第一时间修改密码或检查登录设备，非常安全。 不要把话说死成“所有产品都免密”，按实际商品发货方式如实说；重点强调“充完立刻改密自检”，最能打消疑虑。 售前咨询与信任建立"}, {"id": "Q5", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "2AF / 2FA 是什么？为什么登录时要这个？", "answerHtml": "<p>2AF 就是 <strong>2FA 两步验证</strong>（双重身份验证），意思是除了账号密码外，登录时额外需要一个动态验证码，属于官方的账号安全校验机制。<br>就像银行卡短信验证码一样，能防止别人盗号。如果您的账号开启了 2FA，待会登录充值时需要您配合把验证器（或邮箱）里的 6 位动态码发我一下，或者先临时关闭，充完再重新开启就行～</p>", "copyText": "2AF 就是 2FA 两步验证（双重身份验证），意思是除了账号密码外，登录时额外需要一个动态验证码，属于官方的账号安全校验机制。\n就像银行卡短信验证码一样，能防止别人盗号。如果您的账号开启了 2FA，待会登录充值时需要您配合把验证器（或邮箱）里的 6 位动态码发我一下，或者先临时关闭，充完再重新开启就行～", "tipHtml": "<p>遇到把 2FA 打成 2AF 的客户不要纠正得太生硬，自然带过解释清楚即可；同时提醒动态码只有 30 秒有效期，提前约好同步在线发。</p>", "searchIndex": "q5 2af / 2fa 是什么？为什么登录时要这个？ 2af 就是 2fa 两步验证（双重身份验证），意思是除了账号密码外，登录时额外需要一个动态验证码，属于官方的账号安全校验机制。\n就像银行卡短信验证码一样，能防止别人盗号。如果您的账号开启了 2fa，待会登录充值时需要您配合把验证器（或邮箱）里的 6 位动态码发我一下，或者先临时关闭，充完再重新开启就行～ 遇到把 2fa 打成 2af 的客户不要纠正得太生硬，自然带过解释清楚即可；同时提醒动态码只有 30 秒有效期，提前约好同步在线发。 售前咨询与信任建立"}, {"id": "Q6", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "充完以后会自动续费扣钱吗？", "answerHtml": "<p>不会的，放心！咱们都是按单次/按月结算，不会私自绑定您的个人银行卡自动扣款。<br>到期前如果您还要继续用，提前 1~2 天联系我续费就行；如果不续费，到期后会自动恢复成免费版，没有任何隐藏扣费。</p>", "copyText": "不会的，放心！咱们都是按单次/按月结算，不会私自绑定您的个人银行卡自动扣款。\n到期前如果您还要继续用，提前 1~2 天联系我续费就行；如果不续费，到期后会自动恢复成免费版，没有任何隐藏扣费。", "tipHtml": "<p>很多用户怕被海外平台悄悄续费扣大额美金，明确“无自动扣费、到期自愿续”转化率会高很多。</p>", "searchIndex": "q6 充完以后会自动续费扣钱吗？ 不会的，放心！咱们都是按单次/按月结算，不会私自绑定您的个人银行卡自动扣款。\n到期前如果您还要继续用，提前 1~2 天联系我续费就行；如果不续费，到期后会自动恢复成免费版，没有任何隐藏扣费。 很多用户怕被海外平台悄悄续费扣大额美金，明确“无自动扣费、到期自愿续”转化率会高很多。 售前咨询与信任建立"}, {"id": "Q7", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "支持对公转账和开发票吗？开票怎么算？", "answerHtml": "<p>支持的，个人采购和企业报销都能配合：</p>\n<ul>\n<li><strong>普通微信支付</strong>：免手续费，不支持开票。</li>\n<li><strong>对公微信 / 需要开票</strong>：支持开具正规电子发票（发至您指定邮箱），需要开票的话会加收 <strong>[6%]</strong> 开票手续费。</li>\n<li><strong>对公银行转账</strong>：大额或企业采购可走线下对公转账，您把开票抬头、税号和收票邮箱发我，我给您发对公账户信息。</li>\n</ul>", "copyText": "支持的，个人采购和企业报销都能配合：\n- 普通微信支付：免手续费，不支持开票。\n- 对公微信 / 需要开票：支持开具正规电子发票（发至您指定邮箱），需要开票的话会加收 [6%] 开票手续费。\n- 对公银行转账：大额或企业采购可走线下对公转账，您把开票抬头、税号和收票邮箱发我，我给您发对公账户信息。", "tipHtml": "<p>如果客户已经通过普通微信付完款才临时说要开票，引导补足开票手续费差价或按公司财务规定重走对公渠道；<strong>切记如果订单进入退款流程，必须立刻暂停/锁定开票</strong>。</p>", "searchIndex": "q7 支持对公转账和开发票吗？开票怎么算？ 支持的，个人采购和企业报销都能配合：\n- 普通微信支付：免手续费，不支持开票。\n- 对公微信 / 需要开票：支持开具正规电子发票（发至您指定邮箱），需要开票的话会加收 [6%] 开票手续费。\n- 对公银行转账：大额或企业采购可走线下对公转账，您把开票抬头、税号和收票邮箱发我，我给您发对公账户信息。 如果客户已经通过普通微信付完款才临时说要开票，引导补足开票手续费差价或按公司财务规定重走对公渠道；**切记如果订单进入退款流程，必须立刻暂停/锁定开票**。 售前咨询与信任建立"}, {"id": "Q8", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "下单后多久能充好？能加急吗？", "answerHtml": "<p>常规情况下，您配合到位后 <strong>[5~15 分钟]</strong> 就能完成充值。<br>如果碰到官方支付通道高峰期拥堵，或者需要等待验证码配合，时间可能会稍微顺延一点。您急用的话提前告诉我，我这边优先帮您插队跟进～</p>", "copyText": "常规情况下，您配合到位后 [5~15 分钟] 就能完成充值。\n如果碰到官方支付通道高峰期拥堵，或者需要等待验证码配合，时间可能会稍微顺延一点。您急用的话提前告诉我，我这边优先帮您插队跟进～", "tipHtml": "<p>永远给自己留余量，别说“1 分钟秒到”，说 5~15 分钟，实际 3 分钟搞定客户反而觉得你高效。</p>", "searchIndex": "q8 下单后多久能充好？能加急吗？ 常规情况下，您配合到位后 [5~15 分钟] 就能完成充值。\n如果碰到官方支付通道高峰期拥堵，或者需要等待验证码配合，时间可能会稍微顺延一点。您急用的话提前告诉我，我这边优先帮您插队跟进～ 永远给自己留余量，别说“1 分钟秒到”，说 5~15 分钟，实际 3 分钟搞定客户反而觉得你高效。 售前咨询与信任建立"}, {"id": "Q9", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "老号、快到期了、或者现在还是会员中，能直接续费/升级吗？", "answerHtml": "<p>分两种情况：</p>\n<ol>\n<li><strong>已到期 / 当前是免费版</strong>：直接原号续费，立刻生效。</li>\n<li><strong>当前还在订阅有效期内</strong>：大多数平台（如 ChatGPT、Claude）在有效期内无法直接叠加延长天数，建议等当前会员<strong>到期失效当天</strong>再续，或者如果是低档升更高档位（例如 Plus 升 Pro），我可以帮您看下当前后台是否支持直接补差升级。</li>\n</ol>\n<p>您把账号目前的订阅到期时间截图发我看一下，我给您确认最稳妥的操作时机～</p>", "copyText": "分两种情况：\n1. 已到期 / 当前是免费版：直接原号续费，立刻生效。\n2. 当前还在订阅有效期内：大多数平台（如 ChatGPT、Claude）在有效期内无法直接叠加延长天数，建议等当前会员到期失效当天再续，或者如果是低档升更高档位（例如 Plus 升 Pro），我可以帮您看下当前后台是否支持直接补差升级。\n\n您把账号目前的订阅到期时间截图发我看一下，我给您确认最稳妥的操作时机～", "tipHtml": "<p>先看后台订阅状态截图再接单，防止接了单才发现账号处于取消中/未到期/锁区状态，白折腾双方时间。</p>", "searchIndex": "q9 老号、快到期了、或者现在还是会员中，能直接续费/升级吗？ 分两种情况：\n1. 已到期 / 当前是免费版：直接原号续费，立刻生效。\n2. 当前还在订阅有效期内：大多数平台（如 chatgpt、claude）在有效期内无法直接叠加延长天数，建议等当前会员到期失效当天再续，或者如果是低档升更高档位（例如 plus 升 pro），我可以帮您看下当前后台是否支持直接补差升级。\n\n您把账号目前的订阅到期时间截图发我看一下，我给您确认最稳妥的操作时机～ 先看后台订阅状态截图再接单，防止接了单才发现账号处于取消中/未到期/锁区状态，白折腾双方时间。 售前咨询与信任建立"}, {"id": "Q10", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "公司/团队批量采购（10个、50个以上）怎么合作？", "answerHtml": "<p>没问题！企业批量采购我们可以专门为您出正式的<strong>服务方案文档</strong>，写清档位、数量、单价、开通方式和月度续费流程，支持对公结算与正规开票。<br>您先跟我说下大概需要哪些模型、各需要多少个名额、预算周期是按月还是按季，我这边整理好方案和报价发您确认～</p>", "copyText": "没问题！企业批量采购我们可以专门为您出正式的服务方案文档，写清档位、数量、单价、开通方式和月度续费流程，支持对公结算与正规开票。\n您先跟我说下大概需要哪些模型、各需要多少个名额、预算周期是按月还是按季，我这边整理好方案和报价发您确认～", "tipHtml": "<p>大单客户（B 端）核心在“规范、可报销、不断档、有专人对接”。按过往习惯，给客户出方案优先交付清晰的单份 Word 文档。</p>", "searchIndex": "q10 公司/团队批量采购（10个、50个以上）怎么合作？ 没问题！企业批量采购我们可以专门为您出正式的服务方案文档，写清档位、数量、单价、开通方式和月度续费流程，支持对公结算与正规开票。\n您先跟我说下大概需要哪些模型、各需要多少个名额、预算周期是按月还是按季，我这边整理好方案和报价发您确认～ 大单客户（b 端）核心在“规范、可报销、不断档、有专人对接”。按过往习惯，给客户出方案优先交付清晰的单份 word 文档。 售前咨询与信任建立"}, {"id": "Q11", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "我完全是小白，没账号也没梯子，能买吗？", "answerHtml": "<p>可以先跟您实话实说：海外 AI 都需要您本地先准备好可用的代理网络环境才能正常打开使用。<br>账号这边我们有现成方案可以协助，但<strong>网络工具需要您自行准备</strong>（咱们不售卖网络服务）。建议您先确认本地能顺畅打开官网首页，再下单充值，免得充好了您打不开白花钱～</p>", "copyText": "可以先跟您实话实说：海外 AI 都需要您本地先准备好可用的代理网络环境才能正常打开使用。\n账号这边我们有现成方案可以协助，但网络工具需要您自行准备（咱们不售卖网络服务）。建议您先确认本地能顺畅打开官网首页，再下单充值，免得充好了您打不开白花钱～", "tipHtml": "<p>坚决不碰售卖梯子/VPN 红线！帮客户省钱避坑反而会赢得信任，等他弄好网络大概率回头找你下单。</p>", "searchIndex": "q11 我完全是小白，没账号也没梯子，能买吗？ 可以先跟您实话实说：海外 ai 都需要您本地先准备好可用的代理网络环境才能正常打开使用。\n账号这边我们有现成方案可以协助，但网络工具需要您自行准备（咱们不售卖网络服务）。建议您先确认本地能顺畅打开官网首页，再下单充值，免得充好了您打不开白花钱～ 坚决不碰售卖梯子/vpn 红线！帮客户省钱避坑反而会赢得信任，等他弄好网络大概率回头找你下单。 售前咨询与信任建立"}, {"id": "Q12", "sectionId": "sec-1", "sectionShort": "售前咨询", "tone": "blue", "question": "充完如果觉得不好用/用不惯，可以退款吗？", "answerHtml": "<p>不好意思老板，因为代充属于虚拟数字化服务，一旦正价充值到账，官方那边已经完成了实际扣费且无法撤回，所以<strong>充值成功后不支持无理由退款或中途更换套餐</strong>。<br>如果是充值前反悔、或者因为我方渠道原因没充上，肯定是 <strong>100% 全额原路退给您</strong>的。下单前您有任何拿不准的功能，随时先问清楚再拍～</p>", "copyText": "不好意思老板，因为代充属于虚拟数字化服务，一旦正价充值到账，官方那边已经完成了实际扣费且无法撤回，所以充值成功后不支持无理由退款或中途更换套餐。\n如果是充值前反悔、或者因为我方渠道原因没充上，肯定是 100% 全额原路退给您的。下单前您有任何拿不准的功能，随时先问清楚再拍～", "tipHtml": "", "searchIndex": "q12 充完如果觉得不好用/用不惯，可以退款吗？ 不好意思老板，因为代充属于虚拟数字化服务，一旦正价充值到账，官方那边已经完成了实际扣费且无法撤回，所以充值成功后不支持无理由退款或中途更换套餐。\n如果是充值前反悔、或者因为我方渠道原因没充上，肯定是 100% 全额原路退给您的。下单前您有任何拿不准的功能，随时先问清楚再拍～  售前咨询与信任建立"}, {"id": "Q13", "sectionId": "sec-2", "sectionShort": "发货配合", "tone": "blue", "question": "付款后怎么发货？我需要提供什么？", "answerHtml": "<p>收到付款啦！麻烦您按下面的信息发我，我马上给您安排：</p>\n<ol>\n<li><strong>订单号 / 付款截图</strong></li>\n<li><strong>需要充值的产品和档位</strong>（如 ChatGPT Plus / Gemini Ultra）</li>\n<li><strong>账号信息</strong>：[请发登录邮箱与密码 / 请按下面步骤提取支付链接]</li>\n<li>如果开了 2FA 两步验证，先保持在线，我登的时候叫您发验证码～</li>\n</ol>", "copyText": "收到付款啦！麻烦您按下面的信息发我，我马上给您安排：\n1. 订单号 / 付款截图\n2. 需要充值的产品和档位（如 ChatGPT Plus / Gemini Ultra）\n3. 账号信息：[请发登录邮箱与密码 / 请按下面步骤提取支付链接]\n4. 如果开了 2FA 两步验证，先保持在线，我登的时候叫您发验证码～", "tipHtml": "", "searchIndex": "q13 付款后怎么发货？我需要提供什么？ 收到付款啦！麻烦您按下面的信息发我，我马上给您安排：\n1. 订单号 / 付款截图\n2. 需要充值的产品和档位（如 chatgpt plus / gemini ultra）\n3. 账号信息：[请发登录邮箱与密码 / 请按下面步骤提取支付链接]\n4. 如果开了 2fa 两步验证，先保持在线，我登的时候叫您发验证码～  下单发货与操作配合"}, {"id": "Q14", "sectionId": "sec-2", "sectionShort": "发货配合", "tone": "blue", "question": "为什么需要提取支付链接 / Session，怎么操作？", "answerHtml": "<p>这种方式可以<strong>全程免密充值</strong>，更保护您的账号隐私！操作很简单：</p>\n<ol>\n<li>电脑浏览器先登录好您的账号；</li>\n<li>点击页面上的升级（Upgrade）进入付款页面（或打开我发您的指定网址）；</li>\n<li>把浏览器地址栏里的完整链接（或页面内容）复制发我就行，我这边帮您完成正价支付。</li>\n</ol>\n<p>如果手机操作不方便，或者不会复制，直接告诉我，我一步步带您截屏操作～</p>", "copyText": "这种方式可以全程免密充值，更保护您的账号隐私！操作很简单：\n1. 电脑浏览器先登录好您的账号；\n2. 点击页面上的升级（Upgrade）进入付款页面（或打开我发您的指定网址）；\n3. 把浏览器地址栏里的完整链接（或页面内容）复制发我就行，我这边帮您完成正价支付。\n\n如果手机操作不方便，或者不会复制，直接告诉我，我一步步带您截屏操作～", "tipHtml": "<p>给小白客户不要丢一堆英文术语（JSON、Token、Cookie），直接说“复制这一整段发我”配 2 张红框截图，效率最高。</p>", "searchIndex": "q14 为什么需要提取支付链接 / session，怎么操作？ 这种方式可以全程免密充值，更保护您的账号隐私！操作很简单：\n1. 电脑浏览器先登录好您的账号；\n2. 点击页面上的升级（upgrade）进入付款页面（或打开我发您的指定网址）；\n3. 把浏览器地址栏里的完整链接（或页面内容）复制发我就行，我这边帮您完成正价支付。\n\n如果手机操作不方便，或者不会复制，直接告诉我，我一步步带您截屏操作～ 给小白客户不要丢一堆英文术语（json、token、cookie），直接说“复制这一整段发我”配 2 张红框截图，效率最高。 下单发货与操作配合"}, {"id": "Q15", "sectionId": "sec-2", "sectionShort": "发货配合", "tone": "blue", "question": "收不到邮箱验证码 / 2FA 验证码总提示错误怎么办？", "answerHtml": "<p>别急，一般就这 3 个原因，您顺手查一下：</p>\n<ol>\n<li><strong>邮箱验证码</strong>：去邮箱的「垃圾邮件 / 广告邮件 / 全部邮件」里翻一下，QQ/网易/Outlook 偶尔会延迟 1~2 分钟；</li>\n<li><strong>2FA 验证码报错</strong>：2FA 动态码每 30 秒刷新一次，尽量等它刚跳出新数字的时候发我；另外检查一下手机系统时间是不是开启了「自动设置时间」，时间偏差哪怕几秒都会校验失败；</li>\n<li>如果连续发太多次被官方限流了，等 3~5 分钟再重新点一次发送就好。</li>\n</ol>", "copyText": "别急，一般就这 3 个原因，您顺手查一下：\n1. 邮箱验证码：去邮箱的「垃圾邮件 / 广告邮件 / 全部邮件」里翻一下，QQ/网易/Outlook 偶尔会延迟 1~2 分钟；\n2. 2FA 验证码报错：2FA 动态码每 30 秒刷新一次，尽量等它刚跳出新数字的时候发我；另外检查一下手机系统时间是不是开启了「自动设置时间」，时间偏差哪怕几秒都会校验失败；\n3. 如果连续发太多次被官方限流了，等 3~5 分钟再重新点一次发送就好。", "tipHtml": "", "searchIndex": "q15 收不到邮箱验证码 / 2fa 验证码总提示错误怎么办？ 别急，一般就这 3 个原因，您顺手查一下：\n1. 邮箱验证码：去邮箱的「垃圾邮件 / 广告邮件 / 全部邮件」里翻一下，qq/网易/outlook 偶尔会延迟 1~2 分钟；\n2. 2fa 验证码报错：2fa 动态码每 30 秒刷新一次，尽量等它刚跳出新数字的时候发我；另外检查一下手机系统时间是不是开启了「自动设置时间」，时间偏差哪怕几秒都会校验失败；\n3. 如果连续发太多次被官方限流了，等 3~5 分钟再重新点一次发送就好。  下单发货与操作配合"}, {"id": "Q16", "sectionId": "sec-2", "sectionShort": "发货配合", "tone": "blue", "question": "你说充好了，为什么我打开还是免费版（Free）？", "answerHtml": "<p>别慌！99% 是前端缓存没刷新或者登错账号了，您按这三步检查一下：</p>\n<ol>\n<li><strong>强制刷新/重登</strong>：网页端退出账号重新登录（或开无痕窗口登录）；手机 App 彻底划掉后台重开；</li>\n<li><strong>核对登录邮箱</strong>：看看左上角/左下角显示的邮箱是不是您刚充值的那个（很多人 Google 一键登录和邮箱密码登录混成了两个号）；</li>\n<li><strong>看账单页</strong>：点进「Settings -&gt; Billing / Subscription」截图发我，如果确实没同步上，我立刻帮您查支付回执处理！</li>\n</ol>", "copyText": "别慌！99% 是前端缓存没刷新或者登错账号了，您按这三步检查一下：\n1. 强制刷新/重登：网页端退出账号重新登录（或开无痕窗口登录）；手机 App 彻底划掉后台重开；\n2. 核对登录邮箱：看看左上角/左下角显示的邮箱是不是您刚充值的那个（很多人 Google 一键登录和邮箱密码登录混成了两个号）；\n3. 看账单页：点进「Settings -> Billing / Subscription」截图发我，如果确实没同步上，我立刻帮您查支付回执处理！", "tipHtml": "<p>这是发货后最高频的“虚惊一场”。尤其是 Gmail 邮箱，直接输邮箱密码注册的号 vs 点「Continue with Google」的号，在部分平台可能状态不同，先核对邮箱再查订单。</p>", "searchIndex": "q16 你说充好了，为什么我打开还是免费版（free）？ 别慌！99% 是前端缓存没刷新或者登错账号了，您按这三步检查一下：\n1. 强制刷新/重登：网页端退出账号重新登录（或开无痕窗口登录）；手机 app 彻底划掉后台重开；\n2. 核对登录邮箱：看看左上角/左下角显示的邮箱是不是您刚充值的那个（很多人 google 一键登录和邮箱密码登录混成了两个号）；\n3. 看账单页：点进「settings -> billing / subscription」截图发我，如果确实没同步上，我立刻帮您查支付回执处理！ 这是发货后最高频的“虚惊一场”。尤其是 gmail 邮箱，直接输邮箱密码注册的号 vs 点「continue with google」的号，在部分平台可能状态不同，先核对邮箱再查订单。 下单发货与操作配合"}, {"id": "Q17", "sectionId": "sec-2", "sectionShort": "发货配合", "tone": "blue", "question": "我充了网页版会员，为什么调 API / Claude Code / 客户端提示没余额？", "answerHtml": "<p>老板，海外 AI 的<strong>网页端会员订阅</strong>和 <strong>开发者 API 余额</strong>是两套完全独立的计费体系哦！</p>\n<ul>\n<li><strong>网页会员（Plus / Pro / Max 等）</strong>：用于官网网页版、官方 App，以及支持账号 OAuth 登录的官方终端（如 Codex CLI / Claude Code 选择订阅登录）；</li>\n<li><strong>API Key 余额</strong>：是在开发者后台（如 OpenAI Platform / Anthropic Console）单独按 Token 充值的，不会因为开了网页会员就自动送 API 余额。</li>\n</ul>\n<p>您告诉我您现在是在哪个软件/插件里报错，我教您怎么切换成正确的登录方式～</p>", "copyText": "老板，海外 AI 的网页端会员订阅和 开发者 API 余额是两套完全独立的计费体系哦！\n- 网页会员（Plus / Pro / Max 等）：用于官网网页版、官方 App，以及支持账号 OAuth 登录的官方终端（如 Codex CLI / Claude Code 选择订阅登录）；\n- API Key 余额：是在开发者后台（如 OpenAI Platform / Anthropic Console）单独按 Token 充值的，不会因为开了网页会员就自动送 API 余额。\n\n您告诉我您现在是在哪个软件/插件里报错，我教您怎么切换成正确的登录方式～", "tipHtml": "<p>近期（2026 年底）大量程序员买了 ChatGPT Pro / Claude Max 想用 Codex / Claude Code，结果误填了旧的 API Key 环境变量导致报错。提醒他们检查本地是不是设了 <code>OPENAI_API_KEY</code> / <code>ANTHROPIC_API_KEY</code> 覆盖了订阅登录态！</p>", "searchIndex": "q17 我充了网页版会员，为什么调 api / claude code / 客户端提示没余额？ 老板，海外 ai 的网页端会员订阅和 开发者 api 余额是两套完全独立的计费体系哦！\n- 网页会员（plus / pro / max 等）：用于官网网页版、官方 app，以及支持账号 oauth 登录的官方终端（如 codex cli / claude code 选择订阅登录）；\n- api key 余额：是在开发者后台（如 openai platform / anthropic console）单独按 token 充值的，不会因为开了网页会员就自动送 api 余额。\n\n您告诉我您现在是在哪个软件/插件里报错，我教您怎么切换成正确的登录方式～ 近期（2026 年底）大量程序员买了 chatgpt pro / claude max 想用 codex / claude code，结果误填了旧的 api key 环境变量导致报错。提醒他们检查本地是不是设了 `openai_api_key` / `anthropic_api_key` 覆盖了订阅登录态！ 下单发货与操作配合"}, {"id": "Q18", "sectionId": "sec-2", "sectionShort": "发货配合", "tone": "blue", "question": "电脑端和手机端（iOS / 安卓）能同步使用吗？", "answerHtml": "<p>可以的！会员权益是跟着<strong>账号</strong>走的，不是跟着设备走的。<br>只要您登录的是同一个账号，网页端、桌面客户端、iOS 和安卓 App 都是同步生效的（iOS 需使用外区 Apple ID 下载官方 App）。<br>唯一注意的是：尽量不要让手机和电脑同时挂着两个不同国家的代理节点一起高频使用，保持节点地区尽量一致更稳妥～</p>", "copyText": "可以的！会员权益是跟着账号走的，不是跟着设备走的。\n只要您登录的是同一个账号，网页端、桌面客户端、iOS 和安卓 App 都是同步生效的（iOS 需使用外区 Apple ID 下载官方 App）。\n唯一注意的是：尽量不要让手机和电脑同时挂着两个不同国家的代理节点一起高频使用，保持节点地区尽量一致更稳妥～", "tipHtml": "", "searchIndex": "q18 电脑端和手机端（ios / 安卓）能同步使用吗？ 可以的！会员权益是跟着账号走的，不是跟着设备走的。\n只要您登录的是同一个账号，网页端、桌面客户端、ios 和安卓 app 都是同步生效的（ios 需使用外区 apple id 下载官方 app）。\n唯一注意的是：尽量不要让手机和电脑同时挂着两个不同国家的代理节点一起高频使用，保持节点地区尽量一致更稳妥～  下单发货与操作配合"}, {"id": "Q19", "sectionId": "sec-2", "sectionShort": "发货配合", "tone": "blue", "question": "充值时提示银行卡被拒 / 支付失败怎么办？", "answerHtml": "<p>您别担心，这通常是因为官方支付通道临时风控抖动，或者账号当前风控分偏高导致的。<br>我这边帮您换一条干净通道重试；如果您的账号本身已经触发了官方支付限制（比如之前绑过黑卡或多次试刷失败），我也会如实告知您，咱们可以换个新号充，或者您不想要了我这边直接全额原路退款给您，绝不让您担损失。</p>", "copyText": "您别担心，这通常是因为官方支付通道临时风控抖动，或者账号当前风控分偏高导致的。\n我这边帮您换一条干净通道重试；如果您的账号本身已经触发了官方支付限制（比如之前绑过黑卡或多次试刷失败），我也会如实告知您，咱们可以换个新号充，或者您不想要了我这边直接全额原路退款给您，绝不让您担损失。", "tipHtml": "", "searchIndex": "q19 充值时提示银行卡被拒 / 支付失败怎么办？ 您别担心，这通常是因为官方支付通道临时风控抖动，或者账号当前风控分偏高导致的。\n我这边帮您换一条干净通道重试；如果您的账号本身已经触发了官方支付限制（比如之前绑过黑卡或多次试刷失败），我也会如实告知您，咱们可以换个新号充，或者您不想要了我这边直接全额原路退款给您，绝不让您担损失。  下单发货与操作配合"}, {"id": "Q20", "sectionId": "sec-3", "sectionShort": "ChatGPT 专题", "tone": "green", "question": "提示“负载爆满 / 使用人数过多 / 429 报错 / 一直转圈”怎么办？", "answerHtml": "<p>GPT 负载爆满大多是<strong>网络环境原因</strong>，换一个更干净、人数少一点的代理环境会更稳一点，不用刻意去买顶级家宽。<br>您可以按下面顺序试一下：</p>\n<ol>\n<li>切换一个相对冷门一点的稳定节点（比如换美国其他城市、日本、新加坡、台湾等），避开大家都在挤的免费/热门节点；</li>\n<li>刷新页面或开个新对话（New Chat），如果当前对话太长也容易卡死；</li>\n<li>避开北京时间晚间到凌晨的全球最高峰，或者去 <code>status.openai.com</code> 看一下是不是 OpenAI 官方服务器正好在波动。</li>\n</ol>", "copyText": "GPT 负载爆满大多是网络环境原因，换一个更干净、人数少一点的代理环境会更稳一点，不用刻意去买顶级家宽。\n您可以按下面顺序试一下：\n1. 切换一个相对冷门一点的稳定节点（比如换美国其他城市、日本、新加坡、台湾等），避开大家都在挤的免费/热门节点；\n2. 刷新页面或开个新对话（New Chat），如果当前对话太长也容易卡死；\n3. 避开北京时间晚间到凌晨的全球最高峰，或者去 status.openai.com 看一下是不是 OpenAI 官方服务器正好在波动。", "tipHtml": "<p>精准复用您的原始口径！同时顺手给 3 个可操作的排查动作，客户会觉得靠谱而不是在敷衍甩锅。</p>", "searchIndex": "q20 提示“负载爆满 / 使用人数过多 / 429 报错 / 一直转圈”怎么办？ gpt 负载爆满大多是网络环境原因，换一个更干净、人数少一点的代理环境会更稳一点，不用刻意去买顶级家宽。\n您可以按下面顺序试一下：\n1. 切换一个相对冷门一点的稳定节点（比如换美国其他城市、日本、新加坡、台湾等），避开大家都在挤的免费/热门节点；\n2. 刷新页面或开个新对话（new chat），如果当前对话太长也容易卡死；\n3. 避开北京时间晚间到凌晨的全球最高峰，或者去 status.openai.com 看一下是不是 openai 官方服务器正好在波动。 精准复用您的原始口径！同时顺手给 3 个可操作的排查动作，客户会觉得靠谱而不是在敷衍甩锅。 chatgpt（plus / pro / codex）高频问题与近期故障"}, {"id": "Q21", "sectionId": "sec-3", "sectionShort": "ChatGPT 专题", "tone": "green", "question": "感觉 GPT 变笨了、“降智”了、代码写得很敷衍？", "answerHtml": "<p>近期遇到“降智”感，一般就两个原因，跟代充本身没关系：</p>\n<ol>\n<li><strong>IP 触发了隐性降级（最常见）</strong>：如果当前代理节点被太多人共用，或者短时间跨国跳来跳去，OpenAI 虽然不会封号，但会把请求悄悄降级到低配模型或拉高安全审查；</li>\n<li><strong>官方模型灰度测试 / 对话过长</strong>：最近官方新模型迭代和灰度调整比较频繁，加上单个窗口上下文太长时，模型注意力也会变差。</li>\n</ol>\n<p><strong>解决办法</strong>：换一个固定、人少、延迟低的干净节点 -&gt; 清除浏览器缓存/换无痕模式重登 -&gt; 新开一个对话窗口，一般马上就能恢复正常智商～</p>", "copyText": "近期遇到“降智”感，一般就两个原因，跟代充本身没关系：\n1. IP 触发了隐性降级（最常见）：如果当前代理节点被太多人共用，或者短时间跨国跳来跳去，OpenAI 虽然不会封号，但会把请求悄悄降级到低配模型或拉高安全审查；\n2. 官方模型灰度测试 / 对话过长：最近官方新模型迭代和灰度调整比较频繁，加上单个窗口上下文太长时，模型注意力也会变差。\n\n解决办法：换一个固定、人少、延迟低的干净节点 -> 清除浏览器缓存/换无痕模式重登 -> 新开一个对话窗口，一般马上就能恢复正常智商～", "tipHtml": "<p>2026 年底新模型迭代频繁（如高配模型额度调整与风控动态打分），客户容易把“降智”怀疑成“你们充的是假会员”。让客户看模型选择器 + 换干净 IP 验证，就能轻松自证。</p>", "searchIndex": "q21 感觉 gpt 变笨了、“降智”了、代码写得很敷衍？ 近期遇到“降智”感，一般就两个原因，跟代充本身没关系：\n1. ip 触发了隐性降级（最常见）：如果当前代理节点被太多人共用，或者短时间跨国跳来跳去，openai 虽然不会封号，但会把请求悄悄降级到低配模型或拉高安全审查；\n2. 官方模型灰度测试 / 对话过长：最近官方新模型迭代和灰度调整比较频繁，加上单个窗口上下文太长时，模型注意力也会变差。\n\n解决办法：换一个固定、人少、延迟低的干净节点 -> 清除浏览器缓存/换无痕模式重登 -> 新开一个对话窗口，一般马上就能恢复正常智商～ 2026 年底新模型迭代频繁（如高配模型额度调整与风控动态打分），客户容易把“降智”怀疑成“你们充的是假会员”。让客户看模型选择器 + 换干净 ip 验证，就能轻松自证。 chatgpt（plus / pro / codex）高频问题与近期故障"}, {"id": "Q22", "sectionId": "sec-3", "sectionShort": "ChatGPT 专题", "tone": "green", "question": "提示 `Unusual activity has been detected from your device`（检测到异常活动）？", "answerHtml": "<p>这个提示不是封号哦，放心！它是 OpenAI 检测到您当前的网络 IP 被太多人共用、节点刚切换过国家，或者浏览器里装了自动抓取/脚本插件。<br><strong>处理方法</strong>：</p>\n<ol>\n<li>更换一个相对冷门、稳定的代理节点，不要频繁切地区；</li>\n<li>关掉浏览器里的自动化脚本/部分广告拦截插件；</li>\n<li>退出重登，或者先用无痕模式打开试一下；手机端的话可以切一下网络或重装 App 登录。</li>\n</ol>", "copyText": "这个提示不是封号哦，放心！它是 OpenAI 检测到您当前的网络 IP 被太多人共用、节点刚切换过国家，或者浏览器里装了自动抓取/脚本插件。\n处理方法：\n1. 更换一个相对冷门、稳定的代理节点，不要频繁切地区；\n2. 关掉浏览器里的自动化脚本/部分广告拦截插件；\n3. 退出重登，或者先用无痕模式打开试一下；手机端的话可以切一下网络或重装 App 登录。", "tipHtml": "", "searchIndex": "q22 提示 `unusual activity has been detected from your device`（检测到异常活动）？ 这个提示不是封号哦，放心！它是 openai 检测到您当前的网络 ip 被太多人共用、节点刚切换过国家，或者浏览器里装了自动抓取/脚本插件。\n处理方法：\n1. 更换一个相对冷门、稳定的代理节点，不要频繁切地区；\n2. 关掉浏览器里的自动化脚本/部分广告拦截插件；\n3. 退出重登，或者先用无痕模式打开试一下；手机端的话可以切一下网络或重装 app 登录。  chatgpt（plus / pro / codex）高频问题与近期故障"}, {"id": "Q23", "sectionId": "sec-3", "sectionShort": "ChatGPT 专题", "tone": "green", "question": "提示 `Something went wrong` / `Unable to load conversation`（无法加载对话）？", "answerHtml": "<p>这是网页前端和服务器之间的长连接断了，或者浏览器缓存冲突了，账号本身没问题。<br>您可以试下：</p>\n<ol>\n<li>点左上角 <strong>New Chat（新建对话）</strong> 看能不能正常发消息；</li>\n<li>用浏览器<strong>无痕模式</strong>打开测试，如果无痕模式正常，把原浏览器的 ChatGPT 缓存和 Cookie 清掉即可；</li>\n<li>检查下公司内网防火墙、杀毒软件或者代理分流规则，把 <code>chatgpt.com</code> 和 <code>openai.com</code> 设为走代理直通，别走混合直连。</li>\n</ol>", "copyText": "这是网页前端和服务器之间的长连接断了，或者浏览器缓存冲突了，账号本身没问题。\n您可以试下：\n1. 点左上角 New Chat（新建对话） 看能不能正常发消息；\n2. 用浏览器无痕模式打开测试，如果无痕模式正常，把原浏览器的 ChatGPT 缓存和 Cookie 清掉即可；\n3. 检查下公司内网防火墙、杀毒软件或者代理分流规则，把 chatgpt.com 和 openai.com 设为走代理直通，别走混合直连。", "tipHtml": "", "searchIndex": "q23 提示 `something went wrong` / `unable to load conversation`（无法加载对话）？ 这是网页前端和服务器之间的长连接断了，或者浏览器缓存冲突了，账号本身没问题。\n您可以试下：\n1. 点左上角 new chat（新建对话） 看能不能正常发消息；\n2. 用浏览器无痕模式打开测试，如果无痕模式正常，把原浏览器的 chatgpt 缓存和 cookie 清掉即可；\n3. 检查下公司内网防火墙、杀毒软件或者代理分流规则，把 chatgpt.com 和 openai.com 设为走代理直通，别走混合直连。  chatgpt（plus / pro / codex）高频问题与近期故障"}, {"id": "Q24", "sectionId": "sec-3", "sectionShort": "ChatGPT 专题", "tone": "green", "question": "ChatGPT Plus 和 Pro（20x / 50x）有什么区别？怎么选？", "answerHtml": "<p>简单来说看使用强度：</p>\n<ul>\n<li><strong>Plus</strong>：日常问答、写文案、处理文档、轻度写代码完全够用，性价比最高。</li>\n<li><strong>Pro（20x / 50x 等高配档位）</strong>：算力倍率高得多，几乎很少遇到 3 小时额度上限，专门适合<strong>高频写代码（比如重度用 Codex）、深度研究、长任务 Agent 和企业核心生产力人员</strong>。</li>\n</ul>\n<p>如果您日常老提示“已达额度上限要等几小时”，那就直接上 Pro 省心很多～</p>", "copyText": "简单来说看使用强度：\n- Plus：日常问答、写文案、处理文档、轻度写代码完全够用，性价比最高。\n- Pro（20x / 50x 等高配档位）：算力倍率高得多，几乎很少遇到 3 小时额度上限，专门适合高频写代码（比如重度用 Codex）、深度研究、长任务 Agent 和企业核心生产力人员。\n\n如果您日常老提示“已达额度上限要等几小时”，那就直接上 Pro 省心很多～", "tipHtml": "", "searchIndex": "q24 chatgpt plus 和 pro（20x / 50x）有什么区别？怎么选？ 简单来说看使用强度：\n- plus：日常问答、写文案、处理文档、轻度写代码完全够用，性价比最高。\n- pro（20x / 50x 等高配档位）：算力倍率高得多，几乎很少遇到 3 小时额度上限，专门适合高频写代码（比如重度用 codex）、深度研究、长任务 agent 和企业核心生产力人员。\n\n如果您日常老提示“已达额度上限要等几小时”，那就直接上 pro 省心很多～  chatgpt（plus / pro / codex）高频问题与近期故障"}, {"id": "Q25", "sectionId": "sec-3", "sectionShort": "ChatGPT 专题", "tone": "green", "question": "Codex / 高级模型提示额度用完了怎么办？", "answerHtml": "<p>官方所有订阅档位都有动态的滚动时间窗口额度（比如每 3 小时 / 每 5 小时 / 每周限额），用超了会临时提示等待重置时间。<br>您可以：</p>\n<ol>\n<li>先切回轻量模型处理简单问题，把高配额度留给核心代码任务；</li>\n<li>及时开新对话（单次对话太长每次发送都会把全部历史记录重新算一遍，特别费额度）；</li>\n<li>如果长期不够用，下次续费可以直接考虑升级更高倍率的档位（如 Pro 20x / 50x）。</li>\n</ol>", "copyText": "官方所有订阅档位都有动态的滚动时间窗口额度（比如每 3 小时 / 每 5 小时 / 每周限额），用超了会临时提示等待重置时间。\n您可以：\n1. 先切回轻量模型处理简单问题，把高配额度留给核心代码任务；\n2. 及时开新对话（单次对话太长每次发送都会把全部历史记录重新算一遍，特别费额度）；\n3. 如果长期不够用，下次续费可以直接考虑升级更高倍率的档位（如 Pro 20x / 50x）。", "tipHtml": "", "searchIndex": "q25 codex / 高级模型提示额度用完了怎么办？ 官方所有订阅档位都有动态的滚动时间窗口额度（比如每 3 小时 / 每 5 小时 / 每周限额），用超了会临时提示等待重置时间。\n您可以：\n1. 先切回轻量模型处理简单问题，把高配额度留给核心代码任务；\n2. 及时开新对话（单次对话太长每次发送都会把全部历史记录重新算一遍，特别费额度）；\n3. 如果长期不够用，下次续费可以直接考虑升级更高倍率的档位（如 pro 20x / 50x）。  chatgpt（plus / pro / codex）高频问题与近期故障"}, {"id": "Q26", "sectionId": "sec-3", "sectionShort": "ChatGPT 专题", "tone": "green", "question": "网页卡在 Cloudflare 人机验证无限转圈过不去？", "answerHtml": "<p>这是您当前代理节点的 IP 被 Cloudflare 标记为高风险了（机房 IP 共享人数太多），换一个稍微干净点、冷门点的代理节点，刷新一下就能直接过去。另外确保代理客户端的<strong>系统时间</strong>和当前真实时间一致，不要开奇怪的指纹篡改插件。</p>", "copyText": "这是您当前代理节点的 IP 被 Cloudflare 标记为高风险了（机房 IP 共享人数太多），换一个稍微干净点、冷门点的代理节点，刷新一下就能直接过去。另外确保代理客户端的系统时间和当前真实时间一致，不要开奇怪的指纹篡改插件。", "tipHtml": "", "searchIndex": "q26 网页卡在 cloudflare 人机验证无限转圈过不去？ 这是您当前代理节点的 ip 被 cloudflare 标记为高风险了（机房 ip 共享人数太多），换一个稍微干净点、冷门点的代理节点，刷新一下就能直接过去。另外确保代理客户端的系统时间和当前真实时间一致，不要开奇怪的指纹篡改插件。  chatgpt（plus / pro / codex）高频问题与近期故障"}, {"id": "Q27", "sectionId": "sec-3", "sectionShort": "ChatGPT 专题", "tone": "green", "question": "ChatGPT 账号被封了（`Your account has been deactivated`）怎么办？", "answerHtml": "<p>看到这个确实挺糟心的，先帮您分析一下原因：<br>本店全部为正价充值，<strong>海外模型封号大多由本地网络环境（如高危共享节点、频繁跨区跳 IP）或使用行为（如多人共享、自动化高频脚本、触发敏感违规词）导致</strong>。<br>按照下单前说明，这类由环境或使用行为引起的封号不在质保范围内（正常使用一般不会封号）。</p>\n<p>不过别完全放弃，您可以试着把封号邮件截图发我看看具体原因：</p>\n<ol>\n<li>如果提示是误封，可以给官方发一封简短英文申诉邮件说明自己是正常开发者/学习用途；</li>\n<li>如果是刚通过 App Store 渠道且确实存在官方误判，也可以查看是否收到官方自动退款邮件。需要申诉英文模板的话我可以直接发您～</li>\n</ol>", "copyText": "看到这个确实挺糟心的，先帮您分析一下原因：\n本店全部为正价充值，海外模型封号大多由本地网络环境（如高危共享节点、频繁跨区跳 IP）或使用行为（如多人共享、自动化高频脚本、触发敏感违规词）导致。\n按照下单前说明，这类由环境或使用行为引起的封号不在质保范围内（正常使用一般不会封号）。\n\n不过别完全放弃，您可以试着把封号邮件截图发我看看具体原因：\n1. 如果提示是误封，可以给官方发一封简短英文申诉邮件说明自己是正常开发者/学习用途；\n2. 如果是刚通过 App Store 渠道且确实存在官方误判，也可以查看是否收到官方自动退款邮件。需要申诉英文模板的话我可以直接发您～", "tipHtml": "<p>先共情，再冷静重申边界，最后提供“申诉模板/帮看封号邮件”的额外情绪价值。有台阶下，90% 的客户不会演变成死缠烂打。</p>", "searchIndex": "q27 chatgpt 账号被封了（`your account has been deactivated`）怎么办？ 看到这个确实挺糟心的，先帮您分析一下原因：\n本店全部为正价充值，海外模型封号大多由本地网络环境（如高危共享节点、频繁跨区跳 ip）或使用行为（如多人共享、自动化高频脚本、触发敏感违规词）导致。\n按照下单前说明，这类由环境或使用行为引起的封号不在质保范围内（正常使用一般不会封号）。\n\n不过别完全放弃，您可以试着把封号邮件截图发我看看具体原因：\n1. 如果提示是误封，可以给官方发一封简短英文申诉邮件说明自己是正常开发者/学习用途；\n2. 如果是刚通过 app store 渠道且确实存在官方误判，也可以查看是否收到官方自动退款邮件。需要申诉英文模板的话我可以直接发您～ 先共情，再冷静重申边界，最后提供“申诉模板/帮看封号邮件”的额外情绪价值。有台阶下，90% 的客户不会演变成死缠烂打。 chatgpt（plus / pro / codex）高频问题与近期故障"}, {"id": "Q28", "sectionId": "sec-3", "sectionShort": "ChatGPT 专题", "tone": "green", "question": "OpenAI 封号邮件里写了什么？怎么区分“封号”还是“掉订阅”？", "answerHtml": "<p>您把官方发您邮箱的邮件截图发我一下，我帮您一眼判断：</p>\n<ul>\n<li><strong>如果是“掉订阅”</strong>：账号还能正常登录和对话，只是会员变成 Free 了（或者邮件提示支付撤销/订阅取消）——<strong>只要不是您自己主动点退款，本店按剩余天数给您质保！</strong></li>\n<li><strong>如果是“封号”</strong>：账号直接登不进去，提示 <code>account has been deactivated / banned</code>——属于账号风控，不提供封号质保。</li>\n</ul>", "copyText": "您把官方发您邮箱的邮件截图发我一下，我帮您一眼判断：\n- 如果是“掉订阅”：账号还能正常登录和对话，只是会员变成 Free 了（或者邮件提示支付撤销/订阅取消）——只要不是您自己主动点退款，本店按剩余天数给您质保！\n- 如果是“封号”：账号直接登不进去，提示 account has been deactivated / banned——属于账号风控，不提供封号质保。", "tipHtml": "", "searchIndex": "q28 openai 封号邮件里写了什么？怎么区分“封号”还是“掉订阅”？ 您把官方发您邮箱的邮件截图发我一下，我帮您一眼判断：\n- 如果是“掉订阅”：账号还能正常登录和对话，只是会员变成 free 了（或者邮件提示支付撤销/订阅取消）——只要不是您自己主动点退款，本店按剩余天数给您质保！\n- 如果是“封号”：账号直接登不进去，提示 account has been deactivated / banned——属于账号风控，不提供封号质保。  chatgpt（plus / pro / codex）高频问题与近期故障"}, {"id": "Q29", "sectionId": "sec-4", "sectionShort": "Claude 风控", "tone": "red", "question": "Claude 容易封号吗？封了给质保吗？", "answerHtml": "<p>跟您说句大实话：<strong>正常使用大多数海外模型一般不会封号，但 Claude 除外</strong>。<br>Anthropic 的风控目前是全行业最严的，对非支持地区的 IP、设备指纹、高频调用、甚至中文提示词都极其敏感。<br>本店均为正价充值，如果是非封号原因的<strong>订阅失效</strong>，我们按剩余天数质保；但<strong>海外模型封号大多由本地环境和使用行为导致，封号不提供质保</strong>，尤其是 Claude，下单前一定请您评估好风险再决定哦！</p>", "copyText": "跟您说句大实话：正常使用大多数海外模型一般不会封号，但 Claude 除外。\nAnthropic 的风控目前是全行业最严的，对非支持地区的 IP、设备指纹、高频调用、甚至中文提示词都极其敏感。\n本店均为正价充值，如果是非封号原因的订阅失效，我们按剩余天数质保；但海外模型封号大多由本地环境和使用行为导致，封号不提供质保，尤其是 Claude，下单前一定请您评估好风险再决定哦！", "tipHtml": "<p>直接把您的核心口径说透，反而显得极其诚实专业。客户一旦接受了这个前提再付款，后面出事也不好意思赖你。</p>", "searchIndex": "q29 claude 容易封号吗？封了给质保吗？ 跟您说句大实话：正常使用大多数海外模型一般不会封号，但 claude 除外。\nanthropic 的风控目前是全行业最严的，对非支持地区的 ip、设备指纹、高频调用、甚至中文提示词都极其敏感。\n本店均为正价充值，如果是非封号原因的订阅失效，我们按剩余天数质保；但海外模型封号大多由本地环境和使用行为导致，封号不提供质保，尤其是 claude，下单前一定请您评估好风险再决定哦！ 直接把您的核心口径说透，反而显得极其诚实专业。客户一旦接受了这个前提再付款，后面出事也不好意思赖你。 claude（pro / max / claude code）高频问题与强风控专题"}, {"id": "Q30", "sectionId": "sec-4", "sectionShort": "Claude 风控", "tone": "red", "question": "Claude 提示 `Your account has been disabled after an automatic review` 怎么办？", "answerHtml": "<p>很遗憾，这个提示说明账号触发了 Anthropic 的自动风控审查被禁用了（通常是 IP 环境异常、跨区跳动、高频调用或政策风控触发的）。<br><strong>您现在可以马上做两件事止损</strong>：</p>\n<ol>\n<li>看看还能不能进受限页面导出历史记录，能导先导；</li>\n<li>点击页面上的申诉表单（Appeal），用英文简明说明自己是正常软件开发/个人学习使用，请求人工复核（实话讲 Claude 申诉通过率不算高，但值得试一下）。</li>\n<li><strong>注意</strong>：如果是因官方封禁触发自动原路退回，请先别自己点退款，具体按官方邮件提示操作。因为属于环境/平台风控封号，按店规无法提供封号质保，还请理解。</li>\n</ol>", "copyText": "很遗憾，这个提示说明账号触发了 Anthropic 的自动风控审查被禁用了（通常是 IP 环境异常、跨区跳动、高频调用或政策风控触发的）。\n您现在可以马上做两件事止损：\n1. 看看还能不能进受限页面导出历史记录，能导先导；\n2. 点击页面上的申诉表单（Appeal），用英文简明说明自己是正常软件开发/个人学习使用，请求人工复核（实话讲 Claude 申诉通过率不算高，但值得试一下）。\n3. 注意：如果是因官方封禁触发自动原路退回，请先别自己点退款，具体按官方邮件提示操作。因为属于环境/平台风控封号，按店规无法提供封号质保，还请理解。", "tipHtml": "", "searchIndex": "q30 claude 提示 `your account has been disabled after an automatic review` 怎么办？ 很遗憾，这个提示说明账号触发了 anthropic 的自动风控审查被禁用了（通常是 ip 环境异常、跨区跳动、高频调用或政策风控触发的）。\n您现在可以马上做两件事止损：\n1. 看看还能不能进受限页面导出历史记录，能导先导；\n2. 点击页面上的申诉表单（appeal），用英文简明说明自己是正常软件开发/个人学习使用，请求人工复核（实话讲 claude 申诉通过率不算高，但值得试一下）。\n3. 注意：如果是因官方封禁触发自动原路退回，请先别自己点退款，具体按官方邮件提示操作。因为属于环境/平台风控封号，按店规无法提供封号质保，还请理解。  claude（pro / max / claude code）高频问题与强风控专题"}, {"id": "Q31", "sectionId": "sec-4", "sectionShort": "Claude 风控", "tone": "red", "question": "提示 `This organization has been disabled` 是封号了吗？", "answerHtml": "<p>这个多半是组织层面或 API 计费/开发者后台受限，有时网页版和 Console 后台会联动受影响。您先截一下完整报错页面和邮箱里有没有收到 Anthropic 邮件发我看看，如果是登录态混用了旧的 API Key，退出清理环境变量后重登有时能恢复；如果邮件明确写了违反使用条款，那就是被风控禁用了。</p>", "copyText": "这个多半是组织层面或 API 计费/开发者后台受限，有时网页版和 Console 后台会联动受影响。您先截一下完整报错页面和邮箱里有没有收到 Anthropic 邮件发我看看，如果是登录态混用了旧的 API Key，退出清理环境变量后重登有时能恢复；如果邮件明确写了违反使用条款，那就是被风控禁用了。", "tipHtml": "", "searchIndex": "q31 提示 `this organization has been disabled` 是封号了吗？ 这个多半是组织层面或 api 计费/开发者后台受限，有时网页版和 console 后台会联动受影响。您先截一下完整报错页面和邮箱里有没有收到 anthropic 邮件发我看看，如果是登录态混用了旧的 api key，退出清理环境变量后重登有时能恢复；如果邮件明确写了违反使用条款，那就是被风控禁用了。  claude（pro / max / claude code）高频问题与强风控专题"}, {"id": "Q32", "sectionId": "sec-4", "sectionShort": "Claude 风控", "tone": "red", "question": "Claude 注册/登录一直卡在海外手机号验证怎么办？", "answerHtml": "<p>Claude 对手机号风控极严，市面上绝大多数接码平台和虚拟号（包括很多 Google Voice 号段）都已经被拉黑了，硬接很容易收不到码或者刚验证完就秒封。<br>建议优先用干净的海外实体 SIM 卡或正规 eSIM 接收；如果只是为了稳定使用 Claude 模型，实在搞不定手机验证也可以考虑更省心的方案（比如干净成品号，或直接走稳定中转 API，不用跟官方注册风控死磕）。</p>", "copyText": "Claude 对手机号风控极严，市面上绝大多数接码平台和虚拟号（包括很多 Google Voice 号段）都已经被拉黑了，硬接很容易收不到码或者刚验证完就秒封。\n建议优先用干净的海外实体 SIM 卡或正规 eSIM 接收；如果只是为了稳定使用 Claude 模型，实在搞不定手机验证也可以考虑更省心的方案（比如干净成品号，或直接走稳定中转 API，不用跟官方注册风控死磕）。", "tipHtml": "", "searchIndex": "q32 claude 注册/登录一直卡在海外手机号验证怎么办？ claude 对手机号风控极严，市面上绝大多数接码平台和虚拟号（包括很多 google voice 号段）都已经被拉黑了，硬接很容易收不到码或者刚验证完就秒封。\n建议优先用干净的海外实体 sim 卡或正规 esim 接收；如果只是为了稳定使用 claude 模型，实在搞不定手机验证也可以考虑更省心的方案（比如干净成品号，或直接走稳定中转 api，不用跟官方注册风控死磕）。  claude（pro / max / claude code）高频问题与强风控专题"}, {"id": "Q33", "sectionId": "sec-4", "sectionShort": "Claude 风控", "tone": "red", "question": "Claude Code 终端报 `Connection error` / `401 Unauthorized` / 反复要求重新 OAuth 登录？", "answerHtml": "<p>这在近期很常见，一般有 3 个原因：</p>\n<ol>\n<li><strong>终端没走代理</strong>：浏览器开了代理但命令行终端没走（需要检查终端是否配置了 <code>HTTP_PROXY</code> / <code>HTTPS_PROXY</code> 或开启 TUN 模式）；</li>\n<li><strong>IP 跳变/风控拦截</strong>：节点不稳定导致 OAuth 登录态频繁失效，建议固定一个干净的美/英/日节点，且时区尽量别乱跳；</li>\n<li><strong>环境变量冲突</strong>：检查电脑里是不是以前配过旧的 <code>ANTHROPIC_API_KEY</code> 或 <code>ANTHROPIC_BASE_URL</code>，把它们清掉再重新执行登录授权。</li>\n</ol>", "copyText": "这在近期很常见，一般有 3 个原因：\n1. 终端没走代理：浏览器开了代理但命令行终端没走（需要检查终端是否配置了 HTTP_PROXY / HTTPS_PROXY 或开启 TUN 模式）；\n2. IP 跳变/风控拦截：节点不稳定导致 OAuth 登录态频繁失效，建议固定一个干净的美/英/日节点，且时区尽量别乱跳；\n3. 环境变量冲突：检查电脑里是不是以前配过旧的 ANTHROPIC_API_KEY 或 ANTHROPIC_BASE_URL，把它们清掉再重新执行登录授权。", "tipHtml": "", "searchIndex": "q33 claude code 终端报 `connection error` / `401 unauthorized` / 反复要求重新 oauth 登录？ 这在近期很常见，一般有 3 个原因：\n1. 终端没走代理：浏览器开了代理但命令行终端没走（需要检查终端是否配置了 http_proxy / https_proxy 或开启 tun 模式）；\n2. ip 跳变/风控拦截：节点不稳定导致 oauth 登录态频繁失效，建议固定一个干净的美/英/日节点，且时区尽量别乱跳；\n3. 环境变量冲突：检查电脑里是不是以前配过旧的 anthropic_api_key 或 anthropic_base_url，把它们清掉再重新执行登录授权。  claude（pro / max / claude code）高频问题与强风控专题"}, {"id": "Q34", "sectionId": "sec-4", "sectionShort": "Claude 风控", "tone": "red", "question": "Claude Pro / Max（5x / 20x）老是限流（5 小时额度很快用完）怎么办？", "answerHtml": "<p>Claude 的额度消耗跟<strong>上下文长度</strong>直接挂钩——你在同一个超长窗口里发第 20 句话，它每次都会把前面 19 轮的全部代码和文件重新算一遍，额度掉得飞快！<br><strong>省额度实用技巧</strong>：</p>\n<ol>\n<li>完成一个独立功能/话题后，<strong>立刻新开对话（New Chat）</strong>，别在一个窗口聊到底；</li>\n<li>在 Claude Code 里善用 <code>/compact</code>（压缩上下文）或 <code>/clear</code>（清空重来）；</li>\n<li>简单改文案、小问题别一直挂着最贵的重型推理模型，需要深度重构时再开高配模式。</li>\n</ol>", "copyText": "Claude 的额度消耗跟上下文长度直接挂钩——你在同一个超长窗口里发第 20 句话，它每次都会把前面 19 轮的全部代码和文件重新算一遍，额度掉得飞快！\n省额度实用技巧：\n1. 完成一个独立功能/话题后，立刻新开对话（New Chat），别在一个窗口聊到底；\n2. 在 Claude Code 里善用 /compact（压缩上下文）或 /clear（清空重来）；\n3. 简单改文案、小问题别一直挂着最贵的重型推理模型，需要深度重构时再开高配模式。", "tipHtml": "", "searchIndex": "q34 claude pro / max（5x / 20x）老是限流（5 小时额度很快用完）怎么办？ claude 的额度消耗跟上下文长度直接挂钩——你在同一个超长窗口里发第 20 句话，它每次都会把前面 19 轮的全部代码和文件重新算一遍，额度掉得飞快！\n省额度实用技巧：\n1. 完成一个独立功能/话题后，立刻新开对话（new chat），别在一个窗口聊到底；\n2. 在 claude code 里善用 /compact（压缩上下文）或 /clear（清空重来）；\n3. 简单改文案、小问题别一直挂着最贵的重型推理模型，需要深度重构时再开高配模式。  claude（pro / max / claude code）高频问题与强风控专题"}, {"id": "Q35", "sectionId": "sec-4", "sectionShort": "Claude 风控", "tone": "red", "question": "Claude 怎么用才能尽量降低封号概率？（防封自检清单）", "answerHtml": "<p>虽然谁都不敢保 Claude 绝对不封，但做到这几点能大幅拉高存活率：</p>\n<ol>\n<li><strong>固定单一地区节点</strong>：全程固定使用一个支持区（如美西、英国、日本）的干净代理，千万别上午美国、下午新加坡、晚上香港；</li>\n<li><strong>绝对禁止大陆/香港/澳门 IP 裸连或分流漏出</strong>：确保 Claude 全部域名完整走代理；</li>\n<li><strong>禁止多人共享/多设备异地同登</strong>：一个号只自己用；</li>\n<li><strong>避免第三方逆向脚本或高并发自动化刷请求</strong>：只用官方网页、官方 App 或官方 Claude Code；</li>\n<li><strong>严禁触碰敏感违规内容</strong>：⚠️ 色情、涉儿童、政治、暴力、逆向渗透等绝对不要发。</li>\n</ol>", "copyText": "虽然谁都不敢保 Claude 绝对不封，但做到这几点能大幅拉高存活率：\n1. 固定单一地区节点：全程固定使用一个支持区（如美西、英国、日本）的干净代理，千万别上午美国、下午新加坡、晚上香港；\n2. 绝对禁止大陆/香港/澳门 IP 裸连或分流漏出：确保 Claude 全部域名完整走代理；\n3. 禁止多人共享/多设备异地同登：一个号只自己用；\n4. 避免第三方逆向脚本或高并发自动化刷请求：只用官方网页、官方 App 或官方 Claude Code；\n5. 严禁触碰敏感违规内容：⚠️ 色情、涉儿童、政治、暴力、逆向渗透等绝对不要发。", "tipHtml": "", "searchIndex": "q35 claude 怎么用才能尽量降低封号概率？（防封自检清单） 虽然谁都不敢保 claude 绝对不封，但做到这几点能大幅拉高存活率：\n1. 固定单一地区节点：全程固定使用一个支持区（如美西、英国、日本）的干净代理，千万别上午美国、下午新加坡、晚上香港；\n2. 绝对禁止大陆/香港/澳门 ip 裸连或分流漏出：确保 claude 全部域名完整走代理；\n3. 禁止多人共享/多设备异地同登：一个号只自己用；\n4. 避免第三方逆向脚本或高并发自动化刷请求：只用官方网页、官方 app 或官方 claude code；\n5. 严禁触碰敏感违规内容：⚠️ 色情、涉儿童、政治、暴力、逆向渗透等绝对不要发。  claude（pro / max / claude code）高频问题与强风控专题"}, {"id": "Q36", "sectionId": "sec-4", "sectionShort": "Claude 风控", "tone": "red", "question": "Claude 封号实在太折腾了，有没有更稳的办法？", "answerHtml": "<p>如果您日常写代码重度依赖 Claude，又实在不想操心封号和网络折腾，除了官方订阅外，很多开发者现在也会搭配<strong>中转 API</strong>（配合客户端或终端工具按量用），好处是不用自己养号、不用怕账号突然被封把余额吞了，而且国内直连也稳。如果您有这方面需求也可以随时问我～</p>", "copyText": "如果您日常写代码重度依赖 Claude，又实在不想操心封号和网络折腾，除了官方订阅外，很多开发者现在也会搭配中转 API（配合客户端或终端工具按量用），好处是不用自己养号、不用怕账号突然被封把余额吞了，而且国内直连也稳。如果您有这方面需求也可以随时问我～", "tipHtml": "<p>如果本店同时有中转 API 业务，对被 Claude 封号折磨惨了的客户，这是一个天然的高转化承接出口！</p>", "searchIndex": "q36 claude 封号实在太折腾了，有没有更稳的办法？ 如果您日常写代码重度依赖 claude，又实在不想操心封号和网络折腾，除了官方订阅外，很多开发者现在也会搭配中转 api（配合客户端或终端工具按量用），好处是不用自己养号、不用怕账号突然被封把余额吞了，而且国内直连也稳。如果您有这方面需求也可以随时问我～ 如果本店同时有中转 api 业务，对被 claude 封号折磨惨了的客户，这是一个天然的高转化承接出口！ claude（pro / max / claude code）高频问题与强风控专题"}, {"id": "Q37", "sectionId": "sec-5", "sectionShort": "Gemini 专题", "tone": "yellow", "question": "打开 Gemini 提示“目前不支持您所在的地区” / `This account isn't eligible`？", "answerHtml": "<p>这不是没充上哦！Google 判断地区非常严格，不仅看你现在的代理 IP，还会看账号的<strong>归属地区和支付资料地区</strong>。<br>请按这三步排查：</p>\n<ol>\n<li><strong>切换支持区节点</strong>：切换到美国、日本、新加坡等支持地区（千万别用香港、澳门节点，香港不支持 Gemini！）；</li>\n<li><strong>检查 IP 是否被“送中”</strong>：很多廉价机场的美区节点其实已经被 Google 识别成了中国大陆 IP，可以打开 Google 搜索滑到页面最底部，看左下角显示的国家是不是美国；</li>\n<li><strong>检查支付资料</strong>：登录 <code>pay.google.com</code> -&gt; 设置，确认里面的国家/地区是不是美区等支持区，别留着中国大陆的旧支付资料。</li>\n</ol>", "copyText": "这不是没充上哦！Google 判断地区非常严格，不仅看你现在的代理 IP，还会看账号的归属地区和支付资料地区。\n请按这三步排查：\n1. 切换支持区节点：切换到美国、日本、新加坡等支持地区（千万别用香港、澳门节点，香港不支持 Gemini！）；\n2. 检查 IP 是否被“送中”：很多廉价机场的美区节点其实已经被 Google 识别成了中国大陆 IP，可以打开 Google 搜索滑到页面最底部，看左下角显示的国家是不是美国；\n3. 检查支付资料：登录 pay.google.com -> 设置，确认里面的国家/地区是不是美区等支持区，别留着中国大陆的旧支付资料。", "tipHtml": "", "searchIndex": "q37 打开 gemini 提示“目前不支持您所在的地区” / `this account isn't eligible`？ 这不是没充上哦！google 判断地区非常严格，不仅看你现在的代理 ip，还会看账号的归属地区和支付资料地区。\n请按这三步排查：\n1. 切换支持区节点：切换到美国、日本、新加坡等支持地区（千万别用香港、澳门节点，香港不支持 gemini！）；\n2. 检查 ip 是否被“送中”：很多廉价机场的美区节点其实已经被 google 识别成了中国大陆 ip，可以打开 google 搜索滑到页面最底部，看左下角显示的国家是不是美国；\n3. 检查支付资料：登录 pay.google.com -> 设置，确认里面的国家/地区是不是美区等支持区，别留着中国大陆的旧支付资料。  gemini（ai pro / ultra / google one）高频问题"}, {"id": "Q38", "sectionId": "sec-5", "sectionShort": "Gemini 专题", "tone": "yellow", "question": "我明明挂着美国节点，为什么还是提示地区不支持？", "answerHtml": "<p>90% 是下面两种情况之一：</p>\n<ol>\n<li><strong>节点 IP 被 Google“送中”了</strong>：虽然代理列表写着“美国”，但 Google 把这个出口 IP 定位到了国内或不支持区，换个节点并在 <code>google.com</code> 页面最底端核实定位是不是 US；</li>\n<li><strong>浏览器开了分流规则漏流 / Cookie 残留</strong>：把 <code>gemini.google.com</code>、<code>googleapis.com</code>、<code>accounts.google.com</code> 全走同一个美区节点，然后开<strong>无痕模式</strong>重新登录试一下，基本一下就能定位出来！</li>\n</ol>", "copyText": "90% 是下面两种情况之一：\n1. 节点 IP 被 Google“送中”了：虽然代理列表写着“美国”，但 Google 把这个出口 IP 定位到了国内或不支持区，换个节点并在 google.com 页面最底端核实定位是不是 US；\n2. 浏览器开了分流规则漏流 / Cookie 残留：把 gemini.google.com、googleapis.com、accounts.google.com 全走同一个美区节点，然后开无痕模式重新登录试一下，基本一下就能定位出来！", "tipHtml": "", "searchIndex": "q38 我明明挂着美国节点，为什么还是提示地区不支持？ 90% 是下面两种情况之一：\n1. 节点 ip 被 google“送中”了：虽然代理列表写着“美国”，但 google 把这个出口 ip 定位到了国内或不支持区，换个节点并在 google.com 页面最底端核实定位是不是 us；\n2. 浏览器开了分流规则漏流 / cookie 残留：把 gemini.google.com、googleapis.com、accounts.google.com 全走同一个美区节点，然后开无痕模式重新登录试一下，基本一下就能定位出来！  gemini（ai pro / ultra / google one）高频问题"}, {"id": "Q39", "sectionId": "sec-5", "sectionShort": "Gemini 专题", "tone": "yellow", "question": "你们 Gemini Ultra 是怎么充的？会不会把我拉进奇怪的家庭组？", "answerHtml": "<p>放心！咱们 Gemini Ultra 走的是正规<strong>美区 iOS 充值</strong>，独享您自己的账号权益，<strong>不是拼车家庭组，也不是网上那种随时会掉的廉价 Pixel 激活码或黑卡</strong>。<br>既不会泄露您的隐私，也不会占用您 Google 账号每年宝贵的家庭组切换次数。</p>", "copyText": "放心！咱们 Gemini Ultra 走的是正规美区 iOS 充值，独享您自己的账号权益，不是拼车家庭组，也不是网上那种随时会掉的廉价 Pixel 激活码或黑卡。\n既不会泄露您的隐私，也不会占用您 Google 账号每年宝贵的家庭组切换次数。", "tipHtml": "<p>注意统一对外口径——表述用 <strong>“iOS 充值”</strong>，不要写成“内购”。</p>", "searchIndex": "q39 你们 gemini ultra 是怎么充的？会不会把我拉进奇怪的家庭组？ 放心！咱们 gemini ultra 走的是正规美区 ios 充值，独享您自己的账号权益，不是拼车家庭组，也不是网上那种随时会掉的廉价 pixel 激活码或黑卡。\n既不会泄露您的隐私，也不会占用您 google 账号每年宝贵的家庭组切换次数。 注意统一对外口径——表述用 **“ios 充值”**，不要写成“内购”。 gemini（ai pro / ultra / google one）高频问题"}, {"id": "Q40", "sectionId": "sec-5", "sectionShort": "Gemini 专题", "tone": "yellow", "question": "主力 Google 账号（存了很多工作文件、相册、Gmail）能直接代充吗？", "answerHtml": "<p>虽然咱们都是正价充值，正常使用一般不会封号，但因为谷歌生态把 Gmail、网盘、相册全绑在一个账号下，从资产安全角度，我都会诚实建议：<br>如果您的主力谷歌号里存着极其重要、不可替代的个人相册或公司核心邮箱，<strong>稳妥起见可以专门注册一个干净的谷歌小号来充 AI 会员</strong>，业务和生活数据彻底隔离，用着最踏实！</p>", "copyText": "虽然咱们都是正价充值，正常使用一般不会封号，但因为谷歌生态把 Gmail、网盘、相册全绑在一个账号下，从资产安全角度，我都会诚实建议：\n如果您的主力谷歌号里存着极其重要、不可替代的个人相册或公司核心邮箱，稳妥起见可以专门注册一个干净的谷歌小号来充 AI 会员，业务和生活数据彻底隔离，用着最踏实！", "tipHtml": "", "searchIndex": "q40 主力 google 账号（存了很多工作文件、相册、gmail）能直接代充吗？ 虽然咱们都是正价充值，正常使用一般不会封号，但因为谷歌生态把 gmail、网盘、相册全绑在一个账号下，从资产安全角度，我都会诚实建议：\n如果您的主力谷歌号里存着极其重要、不可替代的个人相册或公司核心邮箱，稳妥起见可以专门注册一个干净的谷歌小号来充 ai 会员，业务和生活数据彻底隔离，用着最踏实！  gemini（ai pro / ultra / google one）高频问题"}, {"id": "Q41", "sectionId": "sec-5", "sectionShort": "Gemini 专题", "tone": "yellow", "question": "Gemini 突然点不动、升级按钮没反应或页面报错？", "answerHtml": "<p>多半是浏览器广告拦截插件（如 AdBlock、uBlock）或者旧缓存把 Google 的脚本拦了。<br>建议直接打开 <strong>Chrome 无痕模式</strong>，挂好美区节点重新登录试一下；如果手机端卡顿，优先切电脑端网页版测试。</p>", "copyText": "多半是浏览器广告拦截插件（如 AdBlock、uBlock）或者旧缓存把 Google 的脚本拦了。\n建议直接打开 Chrome 无痕模式，挂好美区节点重新登录试一下；如果手机端卡顿，优先切电脑端网页版测试。", "tipHtml": "", "searchIndex": "q41 gemini 突然点不动、升级按钮没反应或页面报错？ 多半是浏览器广告拦截插件（如 adblock、ublock）或者旧缓存把 google 的脚本拦了。\n建议直接打开 chrome 无痕模式，挂好美区节点重新登录试一下；如果手机端卡顿，优先切电脑端网页版测试。  gemini（ai pro / ultra / google one）高频问题"}, {"id": "Q42", "sectionId": "sec-5", "sectionShort": "Gemini 专题", "tone": "yellow", "question": "为什么我加了别人的 Google 家庭组，却用不了 Gemini 高级版？", "answerHtml": "<p>Google 对家庭组共享 AI 权限管控非常严：要求所有成员的账号归属地、支付区必须完全一致，而且部分 AI 高级功能在跨区或年龄验证未通过时会被直接屏蔽。另外 Google 限制账号一年只能换一次家庭组，中途翻车很容易被锁死一年。所以我们这边更推荐独立账号正价充值，省心不受牵连。</p>", "copyText": "Google 对家庭组共享 AI 权限管控非常严：要求所有成员的账号归属地、支付区必须完全一致，而且部分 AI 高级功能在跨区或年龄验证未通过时会被直接屏蔽。另外 Google 限制账号一年只能换一次家庭组，中途翻车很容易被锁死一年。所以我们这边更推荐独立账号正价充值，省心不受牵连。", "tipHtml": "", "searchIndex": "q42 为什么我加了别人的 google 家庭组，却用不了 gemini 高级版？ google 对家庭组共享 ai 权限管控非常严：要求所有成员的账号归属地、支付区必须完全一致，而且部分 ai 高级功能在跨区或年龄验证未通过时会被直接屏蔽。另外 google 限制账号一年只能换一次家庭组，中途翻车很容易被锁死一年。所以我们这边更推荐独立账号正价充值，省心不受牵连。  gemini（ai pro / ultra / google one）高频问题"}, {"id": "Q43", "sectionId": "sec-5", "sectionShort": "Gemini 专题", "tone": "yellow", "question": "Gemini 订阅还没到期就消失了（掉订阅）怎么办？", "answerHtml": "<p>您先别急，先确认两件事并截个图发我：</p>\n<ol>\n<li>看看右上角头像，确认是不是浏览器自动切换到了您的另一个谷歌账号（Chrome 经常会自动切号！）；</li>\n<li>查一下您的 Gmail 收件箱，看有没有收到 Google 的订阅变更或风控邮件。</li>\n</ol>\n<p>如果确认是咱们充值的这笔订阅非人为原因失效了，<strong>只要不是您自己主动点退款，我们严格按剩余天数给您质保处理！</strong></p>", "copyText": "您先别急，先确认两件事并截个图发我：\n1. 看看右上角头像，确认是不是浏览器自动切换到了您的另一个谷歌账号（Chrome 经常会自动切号！）；\n2. 查一下您的 Gmail 收件箱，看有没有收到 Google 的订阅变更或风控邮件。\n\n如果确认是咱们充值的这笔订阅非人为原因失效了，只要不是您自己主动点退款，我们严格按剩余天数给您质保处理！", "tipHtml": "", "searchIndex": "q43 gemini 订阅还没到期就消失了（掉订阅）怎么办？ 您先别急，先确认两件事并截个图发我：\n1. 看看右上角头像，确认是不是浏览器自动切换到了您的另一个谷歌账号（chrome 经常会自动切号！）；\n2. 查一下您的 gmail 收件箱，看有没有收到 google 的订阅变更或风控邮件。\n\n如果确认是咱们充值的这笔订阅非人为原因失效了，只要不是您自己主动点退款，我们严格按剩余天数给您质保处理！  gemini（ai pro / ultra / google one）高频问题"}, {"id": "Q44", "sectionId": "sec-6", "sectionShort": "Cursor / Grok", "tone": "neutral", "question": "Cursor 额度用完了怎么办？是每月 1 号刷新吗？", "answerHtml": "<p>注意哦，Cursor 的额度<strong>不是自然月 1 号刷新</strong>，而是严格按照您<strong>订阅开通那天起每 30 天</strong>刷新一次！<br>您的快速额度用完后，软件也不会断掉不能用：</p>\n<ul>\n<li>Tab 代码自动补全一般不受影响；</li>\n<li>对话会自动进入慢速队列（响应稍微慢几秒）；</li>\n<li>如果项目特别赶，可以在后台按需开启按量付费（On-Demand），或者等周期重置、升级更高档位（如 Ultra）。</li>\n</ul>", "copyText": "注意哦，Cursor 的额度不是自然月 1 号刷新，而是严格按照您订阅开通那天起每 30 天刷新一次！\n您的快速额度用完后，软件也不会断掉不能用：\n- Tab 代码自动补全一般不受影响；\n- 对话会自动进入慢速队列（响应稍微慢几秒）；\n- 如果项目特别赶，可以在后台按需开启按量付费（On-Demand），或者等周期重置、升级更高档位（如 Ultra）。", "tipHtml": "", "searchIndex": "q44 cursor 额度用完了怎么办？是每月 1 号刷新吗？ 注意哦，cursor 的额度不是自然月 1 号刷新，而是严格按照您订阅开通那天起每 30 天刷新一次！\n您的快速额度用完后，软件也不会断掉不能用：\n- tab 代码自动补全一般不受影响；\n- 对话会自动进入慢速队列（响应稍微慢几秒）；\n- 如果项目特别赶，可以在后台按需开启按量付费（on-demand），或者等周期重置、升级更高档位（如 ultra）。  cursor / grok（supergrok）等其他热门 ai 高频问题"}, {"id": "Q45", "sectionId": "sec-6", "sectionShort": "Cursor / Grok", "tone": "neutral", "question": "Cursor 提示 `Too many free trial accounts` 或设备/网络受限？", "answerHtml": "<p>这是因为这台电脑之前登录切换过太多免费试用小号，触发了 Cursor 的本机机器码风控。<br>建议先退出所有旧号，登录咱们正价充值的付费账号；如果依然弹窗拦截，可以切换稳定代理节点并重启编辑器，切勿使用网上来路不明的破解脚本或续杯工具，很容易导致付费账号被连带封禁。</p>", "copyText": "这是因为这台电脑之前登录切换过太多免费试用小号，触发了 Cursor 的本机机器码风控。\n建议先退出所有旧号，登录咱们正价充值的付费账号；如果依然弹窗拦截，可以切换稳定代理节点并重启编辑器，切勿使用网上来路不明的破解脚本或续杯工具，很容易导致付费账号被连带封禁。", "tipHtml": "", "searchIndex": "q45 cursor 提示 `too many free trial accounts` 或设备/网络受限？ 这是因为这台电脑之前登录切换过太多免费试用小号，触发了 cursor 的本机机器码风控。\n建议先退出所有旧号，登录咱们正价充值的付费账号；如果依然弹窗拦截，可以切换稳定代理节点并重启编辑器，切勿使用网上来路不明的破解脚本或续杯工具，很容易导致付费账号被连带封禁。  cursor / grok（supergrok）等其他热门 ai 高频问题"}, {"id": "Q46", "sectionId": "sec-6", "sectionShort": "Cursor / Grok", "tone": "neutral", "question": "Grok / SuperGrok 代充安全吗？SSO 授权会不会盗号？", "answerHtml": "<p>正规的 SSO/链接授权方式正是为了<strong>避免您交出明文密码</strong>，只用于单次帮您完成支付升级。<br>充值完成后，您可以第一时间去账号安全设置里修改密码、开启 2FA 两步验证，并一键清理其他未知的登录会话，这样账号控制权就 100% 回到您自己手里了。</p>", "copyText": "正规的 SSO/链接授权方式正是为了避免您交出明文密码，只用于单次帮您完成支付升级。\n充值完成后，您可以第一时间去账号安全设置里修改密码、开启 2FA 两步验证，并一键清理其他未知的登录会话，这样账号控制权就 100% 回到您自己手里了。", "tipHtml": "", "searchIndex": "q46 grok / supergrok 代充安全吗？sso 授权会不会盗号？ 正规的 sso/链接授权方式正是为了避免您交出明文密码，只用于单次帮您完成支付升级。\n充值完成后，您可以第一时间去账号安全设置里修改密码、开启 2fa 两步验证，并一键清理其他未知的登录会话，这样账号控制权就 100% 回到您自己手里了。  cursor / grok（supergrok）等其他热门 ai 高频问题"}, {"id": "Q47", "sectionId": "sec-6", "sectionShort": "Cursor / Grok", "tone": "neutral", "question": "Grok / X 订阅充完没多久就掉了怎么处理？", "answerHtml": "<p>您先退出重登确认一下是不是前端缓存没刷出来，顺便看下注册邮箱有没有收到 xAI / X 的订阅通知邮件。<br>只要是本店正价充值的订单、非封号且非您本人主动申请退款导致的订阅失效，您把订单号和当前订阅页面截图发我，我们按剩余天数为您质保处理！</p>", "copyText": "您先退出重登确认一下是不是前端缓存没刷出来，顺便看下注册邮箱有没有收到 xAI / X 的订阅通知邮件。\n只要是本店正价充值的订单、非封号且非您本人主动申请退款导致的订阅失效，您把订单号和当前订阅页面截图发我，我们按剩余天数为您质保处理！", "tipHtml": "", "searchIndex": "q47 grok / x 订阅充完没多久就掉了怎么处理？ 您先退出重登确认一下是不是前端缓存没刷出来，顺便看下注册邮箱有没有收到 xai / x 的订阅通知邮件。\n只要是本店正价充值的订单、非封号且非您本人主动申请退款导致的订阅失效，您把订单号和当前订阅页面截图发我，我们按剩余天数为您质保处理！  cursor / grok（supergrok）等其他热门 ai 高频问题"}, {"id": "Q48", "sectionId": "sec-6", "sectionShort": "Cursor / Grok", "tone": "neutral", "question": "充了官方网页会员，能直接填进第三方客户端（如 Cherry Studio、沉浸式翻译）吗？", "answerHtml": "<p>通常<strong>不能直接通用</strong>哦！第三方聚合客户端或翻译插件大多需要填 <strong>API Key</strong>（按用量计费），而官网会员（Plus / Pro / Ultra 等）是包月在官方网页版、官方 App 或官方 CLI 里用的。<br>千万不要把官方网页账号的 Cookie/Token 随便塞进不知名的第三方逆向反代工具里用，官方现在打击逆向调用非常严，极易触发封号！</p>", "copyText": "通常不能直接通用哦！第三方聚合客户端或翻译插件大多需要填 API Key（按用量计费），而官网会员（Plus / Pro / Ultra 等）是包月在官方网页版、官方 App 或官方 CLI 里用的。\n千万不要把官方网页账号的 Cookie/Token 随便塞进不知名的第三方逆向反代工具里用，官方现在打击逆向调用非常严，极易触发封号！", "tipHtml": "", "searchIndex": "q48 充了官方网页会员，能直接填进第三方客户端（如 cherry studio、沉浸式翻译）吗？ 通常不能直接通用哦！第三方聚合客户端或翻译插件大多需要填 api key（按用量计费），而官网会员（plus / pro / ultra 等）是包月在官方网页版、官方 app 或官方 cli 里用的。\n千万不要把官方网页账号的 cookie/token 随便塞进不知名的第三方逆向反代工具里用，官方现在打击逆向调用非常严，极易触发封号！  cursor / grok（supergrok）等其他热门 ai 高频问题"}, {"id": "Q49", "sectionId": "sec-7", "sectionShort": "网络与合规", "tone": "yellow", "question": "用海外 AI 到底要什么样的网络？必须买很贵的顶级家宽吗？", "answerHtml": "<p><strong>不用刻意去买顶级家宽</strong>！日常使用只需要一个<strong>线路稳定、节点固定、不要太多人挤在一起的常规代理环境</strong>就会很稳。<br>真正容易出问题的不是“没买顶级家宽”，而是：用免费/烂大街的万人机场、一天切七八个国家、或者浏览器没配好分流导致国内 IP 和海外 IP 交替漏出。<br>（PS：只有 Claude 属于特例，风控极度敏感，能尽量用干净固定节点就尽量稳一点。）</p>", "copyText": "不用刻意去买顶级家宽！日常使用只需要一个线路稳定、节点固定、不要太多人挤在一起的常规代理环境就会很稳。\n真正容易出问题的不是“没买顶级家宽”，而是：用免费/烂大街的万人机场、一天切七八个国家、或者浏览器没配好分流导致国内 IP 和海外 IP 交替漏出。\n（PS：只有 Claude 属于特例，风控极度敏感，能尽量用干净固定节点就尽量稳一点。）", "tipHtml": "", "searchIndex": "q49 用海外 ai 到底要什么样的网络？必须买很贵的顶级家宽吗？ 不用刻意去买顶级家宽！日常使用只需要一个线路稳定、节点固定、不要太多人挤在一起的常规代理环境就会很稳。\n真正容易出问题的不是“没买顶级家宽”，而是：用免费/烂大街的万人机场、一天切七八个国家、或者浏览器没配好分流导致国内 ip 和海外 ip 交替漏出。\n（ps：只有 claude 属于特例，风控极度敏感，能尽量用干净固定节点就尽量稳一点。）  网络环境与合规使用防封指南"}, {"id": "Q50", "sectionId": "sec-7", "sectionShort": "网络与合规", "tone": "yellow", "question": "为什么不能频繁切节点、开全局乱跳国家？", "answerHtml": "<p>您可以把 AI 平台的风控想成银行信用卡防盗刷：你 10 点还在美国刷卡，10 点 05 分跑到日本，10 点 10 分又出现在新加坡，系统立马就觉得“这号被盗了或者被多人共享了”，轻则限流降智、弹人机验证，重则直接风控封号。<br>所以最好<strong>选定 1~2 个你测着最顺手的支持区节点固定长期用</strong>，不要开“自动轮询/负载均衡”模式！</p>", "copyText": "您可以把 AI 平台的风控想成银行信用卡防盗刷：你 10 点还在美国刷卡，10 点 05 分跑到日本，10 点 10 分又出现在新加坡，系统立马就觉得“这号被盗了或者被多人共享了”，轻则限流降智、弹人机验证，重则直接风控封号。\n所以最好选定 1~2 个你测着最顺手的支持区节点固定长期用，不要开“自动轮询/负载均衡”模式！", "tipHtml": "", "searchIndex": "q50 为什么不能频繁切节点、开全局乱跳国家？ 您可以把 ai 平台的风控想成银行信用卡防盗刷：你 10 点还在美国刷卡，10 点 05 分跑到日本，10 点 10 分又出现在新加坡，系统立马就觉得“这号被盗了或者被多人共享了”，轻则限流降智、弹人机验证，重则直接风控封号。\n所以最好选定 1~2 个你测着最顺手的支持区节点固定长期用，不要开“自动轮询/负载均衡”模式！  网络环境与合规使用防封指南"}, {"id": "Q51", "sectionId": "sec-7", "sectionShort": "网络与合规", "tone": "yellow", "question": "日常聊天有哪些内容不能发？", "answerHtml": "<p>⚠️ <strong>请勿发送色情、涉儿童、政治、暴力、逆向渗透等敏感违规内容，很容易封号。</strong><br>特别是<strong>涉儿童（哪怕只是擦边词或误触发的英文表述）、网络攻击/逆向渗透/越狱提示词（Jailbreak）</strong>，海外大厂的红线是“零容忍”机制，往往触发一次就直接自动化永久封号，连人工申诉的机会都没有，千万避开！</p>", "copyText": "⚠️ 请勿发送色情、涉儿童、政治、暴力、逆向渗透等敏感违规内容，很容易封号。\n特别是涉儿童（哪怕只是擦边词或误触发的英文表述）、网络攻击/逆向渗透/越狱提示词（Jailbreak），海外大厂的红线是“零容忍”机制，往往触发一次就直接自动化永久封号，连人工申诉的机会都没有，千万避开！", "tipHtml": "", "searchIndex": "q51 日常聊天有哪些内容不能发？ ⚠️ 请勿发送色情、涉儿童、政治、暴力、逆向渗透等敏感违规内容，很容易封号。\n特别是涉儿童（哪怕只是擦边词或误触发的英文表述）、网络攻击/逆向渗透/越狱提示词（jailbreak），海外大厂的红线是“零容忍”机制，往往触发一次就直接自动化永久封号，连人工申诉的机会都没有，千万避开！  网络环境与合规使用防封指南"}, {"id": "Q52", "sectionId": "sec-7", "sectionShort": "网络与合规", "tone": "yellow", "question": "这个账号可以分享给同事/朋友几个人一起用吗？", "answerHtml": "<p><strong>强烈不建议！</strong> 咱们的个人订阅都是单人独享规格。多人同时在不同电脑、不同 IP 上登录使用，后台日志一眼就能识别出异常多地登录，不但很容易触发降智和频繁掉线，而且一旦因此触发封号是不在质保范围内的。团队有多人需求的话，建议一人一号独立使用，更稳也互不干扰聊天记录。</p>", "copyText": "强烈不建议！ 咱们的个人订阅都是单人独享规格。多人同时在不同电脑、不同 IP 上登录使用，后台日志一眼就能识别出异常多地登录，不但很容易触发降智和频繁掉线，而且一旦因此触发封号是不在质保范围内的。团队有多人需求的话，建议一人一号独立使用，更稳也互不干扰聊天记录。", "tipHtml": "", "searchIndex": "q52 这个账号可以分享给同事/朋友几个人一起用吗？ 强烈不建议！ 咱们的个人订阅都是单人独享规格。多人同时在不同电脑、不同 ip 上登录使用，后台日志一眼就能识别出异常多地登录，不但很容易触发降智和频繁掉线，而且一旦因此触发封号是不在质保范围内的。团队有多人需求的话，建议一人一号独立使用，更稳也互不干扰聊天记录。  网络环境与合规使用防封指南"}, {"id": "Q53", "sectionId": "sec-7", "sectionShort": "网络与合规", "tone": "yellow", "question": "怎么防止重要资料因为突然封号丢失？", "answerHtml": "<p>无论您通过任何渠道使用海外 AI，我都建议养成一个好习惯：<strong>不要把 AI 网页当成唯一网盘</strong>。<br>重要的代码、长文稿、精心打磨的 Prompt，写完随手同步一份到本地笔记里；也可以每隔一两周在账号设置里点一次“导出数据（Export Data）”，留个底最安心～</p>", "copyText": "无论您通过任何渠道使用海外 AI，我都建议养成一个好习惯：不要把 AI 网页当成唯一网盘。\n重要的代码、长文稿、精心打磨的 Prompt，写完随手同步一份到本地笔记里；也可以每隔一两周在账号设置里点一次“导出数据（Export Data）”，留个底最安心～", "tipHtml": "", "searchIndex": "q53 怎么防止重要资料因为突然封号丢失？ 无论您通过任何渠道使用海外 ai，我都建议养成一个好习惯：不要把 ai 网页当成唯一网盘。\n重要的代码、长文稿、精心打磨的 prompt，写完随手同步一份到本地笔记里；也可以每隔一两周在账号设置里点一次“导出数据（export data）”，留个底最安心～  网络环境与合规使用防封指南"}, {"id": "Q54", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "订阅还没到期就失效了（掉订阅），怎么走质保？", "answerHtml": "<p>老板别急，本店均为正价充值，<strong>订阅如果非人为原因失效，我们按剩余天数给您质保～</strong><br>麻烦您把下面 3 项发我，我马上给您核实安排（补发或按剩余天数退差）：</p>\n<ol>\n<li>您的<strong>订单号</strong>；</li>\n<li>账号当前的<strong>订阅状态页面截图</strong>（带邮箱账号）；</li>\n<li>邮箱里收到的<strong>官方订阅取消/变更邮件截图</strong>（确认非用户主动退款及非封号）。</li>\n</ol>\n<p>核实无误后第一时间帮您处理到位！</p>", "copyText": "老板别急，本店均为正价充值，订阅如果非人为原因失效，我们按剩余天数给您质保～\n麻烦您把下面 3 项发我，我马上给您核实安排（补发或按剩余天数退差）：\n1. 您的订单号；\n2. 账号当前的订阅状态页面截图（带邮箱账号）；\n3. 邮箱里收到的官方订阅取消/变更邮件截图（确认非用户主动退款及非封号）。\n\n核实无误后第一时间帮您处理到位！", "tipHtml": "<p>一定要看“官方取消邮件截图”！这样能一眼核实是通道原因掉单，还是客户自己手滑点了退款。</p>", "searchIndex": "q54 订阅还没到期就失效了（掉订阅），怎么走质保？ 老板别急，本店均为正价充值，订阅如果非人为原因失效，我们按剩余天数给您质保～\n麻烦您把下面 3 项发我，我马上给您核实安排（补发或按剩余天数退差）：\n1. 您的订单号；\n2. 账号当前的订阅状态页面截图（带邮箱账号）；\n3. 邮箱里收到的官方订阅取消/变更邮件截图（确认非用户主动退款及非封号）。\n\n核实无误后第一时间帮您处理到位！ 一定要看“官方取消邮件截图”！这样能一眼核实是通道原因掉单，还是客户自己手滑点了退款。 售后、掉订阅、封号、退款与纠纷处置"}, {"id": "Q55", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "账号被封了，客户坚持要求退款或补号怎么回？", "answerHtml": "<p>非常理解您的心情，花钱充了会员账号却被封，换谁都会心疼。<br>不过也跟您实事求是说明一下：本店全部都是正规正价充值，我们这边有完整的官方正价扣款记录。<strong>海外模型封号大多由本地网络环境和使用行为导致，确实不受充值渠道控制，所以封号是不提供质保的</strong>（这一点咱们下单前也提前跟您同步过；正常使用一般不会封号，Claude 除外）。</p>\n<p>虽然没法按封号做赔付，但我可以免费帮您看下封号邮件的具体原因，也可以把<strong>官方英文申诉模板</strong>发您试试解封；如果后续您需要重开新号，我也可以向店里申请给您一个老客友情减免/优惠，尽量帮您减少点损失，您看可以吗？</p>", "copyText": "非常理解您的心情，花钱充了会员账号却被封，换谁都会心疼。\n不过也跟您实事求是说明一下：本店全部都是正规正价充值，我们这边有完整的官方正价扣款记录。海外模型封号大多由本地网络环境和使用行为导致，确实不受充值渠道控制，所以封号是不提供质保的（这一点咱们下单前也提前跟您同步过；正常使用一般不会封号，Claude 除外）。\n\n虽然没法按封号做赔付，但我可以免费帮您看下封号邮件的具体原因，也可以把官方英文申诉模板发您试试解封；如果后续您需要重开新号，我也可以向店里申请给您一个老客友情减免/优惠，尽量帮您减少点损失，您看可以吗？", "tipHtml": "<p><strong>先共情 -&gt; 亮底线（强调下单前已告知 + 正价可查）-&gt; 给台阶（免费帮查原因/给申诉模板/复购小优惠）</strong>。切忌跟客户对骂或说“那是你自己梯子太垃圾活该”。</p>", "searchIndex": "q55 账号被封了，客户坚持要求退款或补号怎么回？ 非常理解您的心情，花钱充了会员账号却被封，换谁都会心疼。\n不过也跟您实事求是说明一下：本店全部都是正规正价充值，我们这边有完整的官方正价扣款记录。海外模型封号大多由本地网络环境和使用行为导致，确实不受充值渠道控制，所以封号是不提供质保的（这一点咱们下单前也提前跟您同步过；正常使用一般不会封号，claude 除外）。\n\n虽然没法按封号做赔付，但我可以免费帮您看下封号邮件的具体原因，也可以把官方英文申诉模板发您试试解封；如果后续您需要重开新号，我也可以向店里申请给您一个老客友情减免/优惠，尽量帮您减少点损失，您看可以吗？ **先共情 -> 亮底线（强调下单前已告知 + 正价可查）-> 给台阶（免费帮查原因/给申诉模板/复购小优惠）**。切忌跟客户对骂或说“那是你自己梯子太垃圾活该”。 售后、掉订阅、封号、退款与纠纷处置"}, {"id": "Q56", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "客户自己在账号后台点了退款，后来跑来找质保怎么回？", "answerHtml": "<p>您好，刚帮您核实了后台记录和邮件提示，这笔订阅显示是<strong>账号内主动发起的退款操作</strong>。<br>按照本店质保规则：<strong>用户自己主动在账号内点击退款的，是不提供质保服务的</strong>（因为款项退回流程和账号权益撤销是由账号持有人自行触发的，咱们这边无法重复赔付）。</p>\n<p>另外顺便提醒您一下：以后如果只是不想下个月续费，点「Cancel Subscription（取消自动续费）」就行，<strong>千万不要点「Request a Refund（申请退款）」</strong>，后者会立刻收回当月会员哦！</p>", "copyText": "您好，刚帮您核实了后台记录和邮件提示，这笔订阅显示是账号内主动发起的退款操作。\n按照本店质保规则：用户自己主动在账号内点击退款的，是不提供质保服务的（因为款项退回流程和账号权益撤销是由账号持有人自行触发的，咱们这边无法重复赔付）。\n\n另外顺便提醒您一下：以后如果只是不想下个月续费，点「Cancel Subscription（取消自动续费）」就行，千万不要点「Request a Refund（申请退款）」，后者会立刻收回当月会员哦！", "tipHtml": "<p>顺手科普一下「取消自动续费」和「主动申请退款」的区别，很多小白是真的手抖点错了，解释清楚既守住了底线，也让客户明白错在操作而非你在耍赖。</p>", "searchIndex": "q56 客户自己在账号后台点了退款，后来跑来找质保怎么回？ 您好，刚帮您核实了后台记录和邮件提示，这笔订阅显示是账号内主动发起的退款操作。\n按照本店质保规则：用户自己主动在账号内点击退款的，是不提供质保服务的（因为款项退回流程和账号权益撤销是由账号持有人自行触发的，咱们这边无法重复赔付）。\n\n另外顺便提醒您一下：以后如果只是不想下个月续费，点「cancel subscription（取消自动续费）」就行，千万不要点「request a refund（申请退款）」，后者会立刻收回当月会员哦！ 顺手科普一下「取消自动续费」和「主动申请退款」的区别，很多小白是真的手抖点错了，解释清楚既守住了底线，也让客户明白错在操作而非你在耍赖。 售后、掉订阅、封号、退款与纠纷处置"}, {"id": "Q57", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "客户质疑“我刚充完半天/一天就被封了，肯定是你们用了黑卡”！", "answerHtml": "<p>老板您先消消气，刚充完就出这种事换成我也会第一时间怀疑充值渠道，特别能理解您！<br>咱们用事实说话，请您把收到的<strong>官方封号邮件完整截图</strong>发我看一下：</p>\n<ul>\n<li>如果是支付/黑卡问题，官方邮件里会明确写 <code>payment fraud / billing / chargeback</code>（支付欺诈/账单拒付），<strong>只要官方邮件明确指出是支付渠道问题，我们 100% 负责到底，绝不推诿！</strong></li>\n<li>但如果邮件写的是 <code>automatic review / Terms of Service / unsupported region / suspicious activity</code>（政策审查/服务条款/不支持地区/异常活动），那就确实是网络 IP 或使用环境触发了官方风控，咱们这边也是真金白银正价付给官方的（需要的话我可以脱敏截一下当笔支付状态给您核对）。</li>\n</ul>\n<p>您先发截图，咱们一起看清原因，绝对不会糊弄您！</p>", "copyText": "老板您先消消气，刚充完就出这种事换成我也会第一时间怀疑充值渠道，特别能理解您！\n咱们用事实说话，请您把收到的官方封号邮件完整截图发我看一下：\n- 如果是支付/黑卡问题，官方邮件里会明确写 payment fraud / billing / chargeback（支付欺诈/账单拒付），只要官方邮件明确指出是支付渠道问题，我们 100% 负责到底，绝不推诿！\n- 但如果邮件写的是 automatic review / Terms of Service / unsupported region / suspicious activity（政策审查/服务条款/不支持地区/异常活动），那就确实是网络 IP 或使用环境触发了官方风控，咱们这边也是真金白银正价付给官方的（需要的话我可以脱敏截一下当笔支付状态给您核对）。\n\n您先发截图，咱们一起看清原因，绝对不会糊弄您！", "tipHtml": "<p><strong>“拿官方邮件定责”是化解“黑卡污蔑”的最强武器！</strong> 客户看到你敢直接对账、不心虚，态度立刻就会软下来。</p>", "searchIndex": "q57 客户质疑“我刚充完半天/一天就被封了，肯定是你们用了黑卡”！ 老板您先消消气，刚充完就出这种事换成我也会第一时间怀疑充值渠道，特别能理解您！\n咱们用事实说话，请您把收到的官方封号邮件完整截图发我看一下：\n- 如果是支付/黑卡问题，官方邮件里会明确写 payment fraud / billing / chargeback（支付欺诈/账单拒付），只要官方邮件明确指出是支付渠道问题，我们 100% 负责到底，绝不推诿！\n- 但如果邮件写的是 automatic review / terms of service / unsupported region / suspicious activity（政策审查/服务条款/不支持地区/异常活动），那就确实是网络 ip 或使用环境触发了官方风控，咱们这边也是真金白银正价付给官方的（需要的话我可以脱敏截一下当笔支付状态给您核对）。\n\n您先发截图，咱们一起看清原因，绝对不会糊弄您！ **“拿官方邮件定责”是化解“黑卡污蔑”的最强武器！** 客户看到你敢直接对账、不心虚，态度立刻就会软下来。 售后、掉订阅、封号、退款与纠纷处置"}, {"id": "Q58", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "申请了退款，之前开过的发票怎么处理？", "answerHtml": "<p>您好，因为您这笔订单已经进入退款流程，系统会同步<strong>锁定开票权限</strong>（未开的不再开具）。<br>如果之前已经给您开出电子发票了，麻烦您不要拿去报销入账，财务这边会在退款的同时对原发票作<strong>红冲作废</strong>处理，避免给您和公司税务带来麻烦～</p>", "copyText": "您好，因为您这笔订单已经进入退款流程，系统会同步锁定开票权限（未开的不再开具）。\n如果之前已经给您开出电子发票了，麻烦您不要拿去报销入账，财务这边会在退款的同时对原发票作红冲作废处理，避免给您和公司税务带来麻烦～", "tipHtml": "", "searchIndex": "q58 申请了退款，之前开过的发票怎么处理？ 您好，因为您这笔订单已经进入退款流程，系统会同步锁定开票权限（未开的不再开具）。\n如果之前已经给您开出电子发票了，麻烦您不要拿去报销入账，财务这边会在退款的同时对原发票作红冲作废处理，避免给您和公司税务带来麻烦～  售后、掉订阅、封号、退款与纠纷处置"}, {"id": "Q59", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "客户情绪特别激动、爆粗口、威胁差评/挂人/投诉怎么办？", "answerHtml": "<p>老板，您先别上火，有什么问题咱们直接摆出来解决，我就在这儿，绝不跑单也不拉黑。<br>我完全明白您现在很着急，但咱们先把具体情况截图对清楚——只要是属于我方责任或质保范围内的，一分钱都不会少您的，该补补、该退退；如果确实属于官方风控这类不在质保内的情况，我也把依据和能帮您挽回的办法全发您看。您把订单号和报错截图发我，我马上优先给您跟进！</p>", "copyText": "老板，您先别上火，有什么问题咱们直接摆出来解决，我就在这儿，绝不跑单也不拉黑。\n我完全明白您现在很着急，但咱们先把具体情况截图对清楚——只要是属于我方责任或质保范围内的，一分钱都不会少您的，该补补、该退退；如果确实属于官方风控这类不在质保内的情况，我也把依据和能帮您挽回的办法全发您看。您把订单号和报错截图发我，我马上优先给您跟进！", "tipHtml": "<ol>\n<li>绝不回骂、绝不阴阳怪气，保持记录绝对干净（防止被断章取义截图挂网）；</li>\n<li>把客户从“发泄情绪”拉回“发订单号和截图”的具体动作上；</li>\n<li>如果对方纯属恶意白嫖、明确违背规则且持续辱骂，完成规则重申和留痕后礼貌收尾，交由主管/平台介入，不再陷入无意义内耗。</li>\n</ol>", "searchIndex": "q59 客户情绪特别激动、爆粗口、威胁差评/挂人/投诉怎么办？ 老板，您先别上火，有什么问题咱们直接摆出来解决，我就在这儿，绝不跑单也不拉黑。\n我完全明白您现在很着急，但咱们先把具体情况截图对清楚——只要是属于我方责任或质保范围内的，一分钱都不会少您的，该补补、该退退；如果确实属于官方风控这类不在质保内的情况，我也把依据和能帮您挽回的办法全发您看。您把订单号和报错截图发我，我马上优先给您跟进！ 1. 绝不回骂、绝不阴阳怪气，保持记录绝对干净（防止被断章取义截图挂网）；\n2. 把客户从“发泄情绪”拉回“发订单号和截图”的具体动作上；\n3. 如果对方纯属恶意白嫖、明确违背规则且持续辱骂，完成规则重申和留痕后礼貌收尾，交由主管/平台介入，不再陷入无意义内耗。 售后、掉订阅、封号、退款与纠纷处置"}, {"id": "Q60", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "还没开始充值，客户临时反悔不买了怎么办？", "answerHtml": "<p>没问题老板，我刚核实了一下，您这单还没开始走支付扣款，我现在马上给您安排<strong>全额原路退款</strong>，预计 [原路秒退 / 1~3 个工作日] 到账，您注意查收一下！以后有需要随时再找我就好～</p>", "copyText": "没问题老板，我刚核实了一下，您这单还没开始走支付扣款，我现在马上给您安排全额原路退款，预计 [原路秒退 / 1~3 个工作日] 到账，您注意查收一下！以后有需要随时再找我就好～", "tipHtml": "<p>未发货的退款越爽快越好，爽快退一单，往往能换来客户下次真正需要时毫不犹豫回来买单。</p>", "searchIndex": "q60 还没开始充值，客户临时反悔不买了怎么办？ 没问题老板，我刚核实了一下，您这单还没开始走支付扣款，我现在马上给您安排全额原路退款，预计 [原路秒退 / 1~3 个工作日] 到账，您注意查收一下！以后有需要随时再找我就好～ 未发货的退款越爽快越好，爽快退一单，往往能换来客户下次真正需要时毫不犹豫回来买单。 售后、掉订阅、封号、退款与纠纷处置"}, {"id": "Q61", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "老客户快到期了，怎么发续费提醒不让人反感？", "answerHtml": "<p>老板打扰一下～提醒您一下，您上个月在我们这儿充的【[套餐名称]】还有 <strong>2 天</strong> 就要到期啦。<br>咱们不会自动扣费，如果您下个月还要继续用，可以在到期当天或提前联系我安排续费，无缝衔接不断档；如果暂时不用直接忽略这条消息就行，祝您工作顺利！</p>", "copyText": "老板打扰一下～提醒您一下，您上个月在我们这儿充的【[套餐名称]】还有 2 天 就要到期啦。\n咱们不会自动扣费，如果您下个月还要继续用，可以在到期当天或提前联系我安排续费，无缝衔接不断档；如果暂时不用直接忽略这条消息就行，祝您工作顺利！", "tipHtml": "<p>把“催续费”包装成“贴心的防断档提醒 + 重申不会自动扣费”，体面又不招烦，复购率极高。</p>", "searchIndex": "q61 老客户快到期了，怎么发续费提醒不让人反感？ 老板打扰一下～提醒您一下，您上个月在我们这儿充的【[套餐名称]】还有 2 天 就要到期啦。\n咱们不会自动扣费，如果您下个月还要继续用，可以在到期当天或提前联系我安排续费，无缝衔接不断档；如果暂时不用直接忽略这条消息就行，祝您工作顺利！ 把“催续费”包装成“贴心的防断档提醒 + 重申不会自动扣费”，体面又不招烦，复购率极高。 售后、掉订阅、封号、退款与纠纷处置"}, {"id": "Q62", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "售后排查太慢、客户老是一句一句挤牙膏怎么办？（标准收集模板）", "answerHtml": "<p>为了最快帮您定位解决，麻烦您一次性发我这 4 样信息，我看完马上给您出方案：</p>\n<ol>\n<li><strong>订单号 / 购买时间</strong>；</li>\n<li><strong>报错界面完整截图</strong>（带上浏览器地址栏或客户端版本最好）；</li>\n<li><strong>邮箱里有没有收到官方通知邮件</strong>（有的话截一下）；</li>\n<li><strong>目前用的是什么设备（网页/App/终端）以及大概什么地区的网络节点</strong>。</li>\n</ol>", "copyText": "为了最快帮您定位解决，麻烦您一次性发我这 4 样信息，我看完马上给您出方案：\n1. 订单号 / 购买时间；\n2. 报错界面完整截图（带上浏览器地址栏或客户端版本最好）；\n3. 邮箱里有没有收到官方通知邮件（有的话截一下）；\n4. 目前用的是什么设备（网页/App/终端）以及大概什么地区的网络节点。", "tipHtml": "", "searchIndex": "q62 售后排查太慢、客户老是一句一句挤牙膏怎么办？（标准收集模板） 为了最快帮您定位解决，麻烦您一次性发我这 4 样信息，我看完马上给您出方案：\n1. 订单号 / 购买时间；\n2. 报错界面完整截图（带上浏览器地址栏或客户端版本最好）；\n3. 邮箱里有没有收到官方通知邮件（有的话截一下）；\n4. 目前用的是什么设备（网页/app/终端）以及大概什么地区的网络节点。  售后、掉订阅、封号、退款与纠纷处置"}, {"id": "Q63", "sectionId": "sec-8", "sectionShort": "售后与纠纷", "tone": "red", "question": "客户问“你能不能保证这个号绝对不会被封？”", "answerHtml": "<p>实话实说，<strong>海外 AI 平台没有人能保证 100% 永不封号</strong>，如果谁跟您拍胸脯说“绝对不封”，那基本是在画大饼。<br>我们能向您 100% 保证的是：<strong>每一笔都是正规正价充值，绝不用黑卡连累您；非封号、非主动退款导致的订阅失效，按剩余天数质保到底</strong>。平时只要网络稳一点、别发违规内容，绝大多数平台（除了风控特别变态的 Claude）正常用都非常稳！</p>", "copyText": "实话实说，海外 AI 平台没有人能保证 100% 永不封号，如果谁跟您拍胸脯说“绝对不封”，那基本是在画大饼。\n我们能向您 100% 保证的是：每一笔都是正规正价充值，绝不用黑卡连累您；非封号、非主动退款导致的订阅失效，按剩余天数质保到底。平时只要网络稳一点、别发违规内容，绝大多数平台（除了风控特别变态的 Claude）正常用都非常稳！", "tipHtml": "", "searchIndex": "q63 客户问“你能不能保证这个号绝对不会被封？” 实话实说，海外 ai 平台没有人能保证 100% 永不封号，如果谁跟您拍胸脯说“绝对不封”，那基本是在画大饼。\n我们能向您 100% 保证的是：每一笔都是正规正价充值，绝不用黑卡连累您；非封号、非主动退款导致的订阅失效，按剩余天数质保到底。平时只要网络稳一点、别发违规内容，绝大多数平台（除了风控特别变态的 claude）正常用都非常稳！  售后、掉订阅、封号、退款与纠纷处置"}], "matrixRows": [{"symptom": "充完显示 Free", "cause": "前端缓存未刷新 / 登错邮箱", "statusType": "check", "statusLabel": "需核实", "action": "引导退出重登 + 核对邮箱 + 查账单页"}, {"symptom": "负载爆满 / 429 / 变笨降智 / 地区不支持", "cause": "本地代理 IP 脏 / 频繁切区 / 谷歌锁区 / 官方高峰", "statusType": "neutral", "statusLabel": "非质量问题", "action": "指导换干净节点、无痕测试、排查 <code>pay.google.com</code>"}, {"symptom": "网页能用但 API / 终端报错", "cause": "混淆网页订阅与 API 计费 / 终端没走代理", "statusType": "neutral", "statusLabel": "非质量问题", "action": "科普计费体系，提醒清理旧 API Key 环境变量"}, {"symptom": "<strong>订阅失效 / 掉回免费版</strong>（账号能登、非自退）", "cause": "支付通道撤销 / 官方清查", "statusType": "pass", "statusLabel": "质保", "action": "核验订单与官方邮件 -&gt; <strong>按剩余天数质保</strong>"}, {"symptom": "<strong>账号被封</strong>（deactivated / disabled）", "cause": "本地网络污染 / 多人共享 / 敏感词 / Claude 强风控", "statusType": "deny", "statusLabel": "不质保", "action": "共情 + 核对官方邮件自证非黑卡 + 给申诉模板"}, {"symptom": "<strong>账号内用户主动点退款</strong>", "cause": "用户手滑误点或恶意白嫖", "statusType": "deny", "statusLabel": "不质保", "action": "核验邮件与记录 -&gt; 明确告知规则并解释原因"}], "redblackRows": [{"bad": "“放心吧，绝对不会封号！”", "good": "“正常使用一般不会封号（Claude 除外），我们保证正价充值，绝不因黑卡连累您。”", "reason": "一旦被封，前面说的“绝对不封”会成为铁证把柄"}, {"bad": "“你自己梯子太垃圾被封的，管我啥事”", "good": "“海外模型封号大多由本地网络环境和使用行为导致，确实不在充值可控范围内，还请理解。”", "reason": "甩锅语气会瞬间点燃客户怒火，引来恶意差评"}, {"bad": "“我们 Gemini 是苹果内购充的”", "good": "“我们 Gemini Ultra 走的是正规美区 iOS 充值。”", "reason": "统一对外专业口径，避免产生歧义"}, {"bad": "“我给你推个好用的梯子链接”", "good": "“网络工具需要您自行准备，稳定常规代理即可，不用买顶级家宽。”", "reason": "合规红线，绝不售卖或直接分发翻墙工具"}, {"bad": "“1 分钟秒到！”", "good": "“配合到位后一般 5~15 分钟内完成。”", "reason": "给自己留缓冲时间，防止官方卡顿时被催爆"}, {"bad": "“你把密码发我我帮你看看（没提醒安全）”", "good": "“仅用于本次代付操作，充完后建议您第一时间改密并核查登录设备。”", "reason": "主动交代安全边界，客户反而更放心"}], "shortcuts": [{"cmd": "/须知", "desc": "下单前必发须知", "detail": "快捷卡片 A（下单前必发须知）", "target": "card-a"}, {"cmd": "/结单", "desc": "发货完成结单语", "detail": "快捷卡片 B（发货完成标准结单语）", "target": "card-b"}, {"cmd": "/负载", "desc": "Q20", "detail": "Q20（GPT 负载爆满与代理说明）", "target": "Q20"}, {"cmd": "/2fa", "desc": "Q5", "detail": "Q5（2AF / 2FA 两步验证解释）", "target": "Q5"}, {"cmd": "/违规", "desc": "Q51", "detail": "Q51（敏感违规内容防封提醒）", "target": "Q51"}, {"cmd": "/质保", "desc": "Q54", "detail": "Q54（正价充值 + 剩余天数质保 + 封号与主动退款边界）", "target": "Q54"}, {"cmd": "/claude", "desc": "Q29", "detail": "Q29（Claude 强风控与免责提醒）", "target": "Q29"}, {"cmd": "/锁区", "desc": "Q37", "detail": "Q37（Gemini 地区不支持三步排查）", "target": "Q37"}, {"cmd": "/开票", "desc": "Q7", "detail": "Q7（普通微信 vs 对公微信开票口径）", "target": "Q7"}, {"cmd": "/排查", "desc": "Q62", "detail": "Q62（售后四件套信息收集模板）", "target": "Q62"}, {"cmd": "/续费", "desc": "Q61", "detail": "Q61（到期前 2 天续费提醒模板）", "target": "Q61"}]};
+
+    const state = {
+      activeSection: "all",
+      query: "",
+      allCollapsed: false,
+      showInternal: true
+    };
+
+    const copyMap = new Map();
+    MANUAL_DATA.quickCards.forEach(c => copyMap.set(c.id, { text: c.copyText, label: c.title }));
+    MANUAL_DATA.qaItems.forEach(q => copyMap.set(q.id, { text: q.copyText, label: q.id + " " + q.question }));
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    async function copyToClipboard(text, btnEl, toastLabel) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        if (btnEl) {
+          const origHtml = btnEl.dataset.origHtml || btnEl.innerHTML;
+          btnEl.dataset.origHtml = origHtml;
+          btnEl.classList.add("copied");
+          if (btnEl.classList.contains("shortcut-btn")) {
+            // keep command visible
+          } else {
+            btnEl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>已复制</span>';
+          }
+          clearTimeout(btnEl._copyTimer);
+          btnEl._copyTimer = setTimeout(() => {
+            btnEl.classList.remove("copied");
+            if (!btnEl.classList.contains("shortcut-btn")) {
+              btnEl.innerHTML = origHtml;
+            }
+          }, 1400);
+        }
+        showToast("已复制话术：" + toastLabel);
+      } catch (err) {
+        showToast("复制失败，请手动选中文本复制");
+      }
+    }
+
+    function escapeRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightText(htmlStr, query) {
+      if (!query) return htmlStr;
+      const tokens = query.trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return htmlStr;
+      const pattern = new RegExp("(" + tokens.map(escapeRegex).join("|") + ")", "gi");
+      // 仅替换 HTML 标签之外的纯文本
+      return htmlStr.replace(/(<[^>]+>)|([^<]+)/g, (match, tag, text) => {
+        if (tag) return tag;
+        return text.replace(pattern, '<mark class="hl">$1</mark>');
+      });
+    }
+
+    function renderShortcuts() {
+      const grid = document.getElementById("shortcutGrid");
+      grid.innerHTML = MANUAL_DATA.shortcuts.map(sc => `
+        <button class="shortcut-btn" type="button" data-shortcut="${sc.target || ""}" title="点击直接复制：${sc.detail.replace(/"/g, "&quot;")}">
+          <span class="shortcut-cmd">${sc.cmd}</span>
+          <span>${sc.desc}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".shortcut-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.shortcut;
+          const entry = copyMap.get(target);
+          if (entry) {
+            copyToClipboard(entry.text, btn, btn.querySelector(".shortcut-cmd").textContent);
+          }
+        });
+      });
+    }
+
+    function renderQuickCards() {
+      const wrap = document.getElementById("quickCardsSection");
+      wrap.innerHTML = MANUAL_DATA.quickCards.map(c => `
+        <article class="quick-card" id="${c.id}">
+          <div class="quick-card-head">
+            <div>
+              <span class="pill ${c.id === 'card-a' ? 'pill-red' : 'pill-green'}">${c.badge}</span>
+              <h2 class="quick-card-title">${c.title}</h2>
+            </div>
+            <kbd>${c.code}</kbd>
+          </div>
+          <div class="quick-card-body">${c.html}</div>
+          <div class="quick-card-foot">
+            <span style="font-size:12px;color:var(--text-muted)">建议直接存为客服快捷回复</span>
+            <button class="btn-primary" type="button" data-copy-id="${c.id}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span>一键复制</span>
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+      wrap.querySelectorAll("[data-copy-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const entry = copyMap.get(btn.dataset.copyId);
+          if (entry) copyToClipboard(entry.text, btn, entry.label);
+        });
+      });
+    }
+
+    function renderHandbookTables() {
+      const badgeClass = {
+        pass: "pill-green",
+        deny: "pill-red",
+        check: "pill-yellow",
+        neutral: "pill-neutral"
+      };
+      document.getElementById("matrixBody").innerHTML = MANUAL_DATA.matrixRows.map(r => `
+        <tr>
+          <td><strong>${r.symptom}</strong></td>
+          <td>${r.cause}</td>
+          <td><span class="pill ${badgeClass[r.statusType] || 'pill-neutral'}">${r.statusLabel}</span></td>
+          <td>${r.action}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("redblackBody").innerHTML = MANUAL_DATA.redblackRows.map(r => `
+        <tr>
+          <td class="bad-cell">${r.bad}</td>
+          <td class="good-cell">${r.good}</td>
+          <td>${r.reason}</td>
+        </tr>
+      `).join("");
+    }
+
+    function matchesQuery(item, query) {
+      if (!query) return true;
+      const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      return tokens.every(tok => item.searchIndex.includes(tok));
+    }
+
+    function renderNav(sectionCounts, totalMatches) {
+      const sidebar = document.getElementById("sidebarNav");
+      const mobile = document.getElementById("mobileRail");
+
+      const allItems = [
+        { id: "all", label: "全部场景", count: totalMatches },
+        ...MANUAL_DATA.sections.map((s, i) => ({
+          id: s.id,
+          label: `${String(i + 1).padStart(2, "0")} ${s.shortName}`,
+          count: sectionCounts[s.id] || 0
+        }))
+      ];
+
+      sidebar.innerHTML = allItems.map(item => `
+        <li>
+          <button
+            class="nav-btn ${state.activeSection === item.id ? "active" : ""} ${item.count === 0 && item.id !== "all" ? "muted" : ""}"
+            type="button"
+            data-section="${item.id}"
+          >
+            <span>${item.label}</span>
+            <span class="nav-count">${item.count}</span>
+          </button>
+        </li>
+      `).join("");
+
+      mobile.innerHTML = allItems.map(item => `
+        <button
+          class="rail-chip ${state.activeSection === item.id ? "active" : ""}"
+          type="button"
+          data-section="${item.id}"
+        >${item.label} (${item.count})</button>
+      `).join("");
+
+      document.querySelectorAll("[data-section]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeSection = btn.dataset.section;
+          render();
+          if (state.activeSection !== "all") {
+            const target = document.getElementById(state.activeSection);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      });
+    }
+
+    function render() {
+      const query = state.query.trim();
+      const matchedItems = MANUAL_DATA.qaItems.filter(item => matchesQuery(item, query));
+
+      const sectionCounts = {};
+      MANUAL_DATA.sections.forEach(s => { sectionCounts[s.id] = 0; });
+      matchedItems.forEach(item => { sectionCounts[item.sectionId]++; });
+
+      renderNav(sectionCounts, matchedItems.length);
+
+      // Show/hide quick cards when searching
+      const quickSec = document.getElementById("quickCardsSection");
+      quickSec.style.display = (query || state.activeSection !== "all") ? "none" : "grid";
+
+      const visibleSections = MANUAL_DATA.sections.filter(s => {
+        if (state.activeSection !== "all" && s.id !== state.activeSection) return false;
+        return (sectionCounts[s.id] || 0) > 0;
+      });
+
+      const container = document.getElementById("qaContainer");
+      const empty = document.getElementById("emptyState");
+      const filterStatus = document.getElementById("filterStatus");
+      const filterSummary = document.getElementById("filterSummary");
+
+      const visibleCount = visibleSections.reduce((acc, s) => acc + sectionCounts[s.id], 0);
+
+      if (query || state.activeSection !== "all") {
+        filterStatus.classList.add("visible");
+        const secObj = MANUAL_DATA.sections.find(s => s.id === state.activeSection);
+        const parts = [];
+        if (secObj) parts.push(`分类「${secObj.shortName}」`);
+        if (query) parts.push(`关键词「${query}」`);
+        filterSummary.innerHTML = `当前筛选：<strong>${parts.join(" + ")}</strong>，共找到 <strong>${visibleCount}</strong> 条问答`;
+      } else {
+        filterStatus.classList.remove("visible");
+      }
+
+      if (visibleSections.length === 0) {
+        container.innerHTML = "";
+        empty.classList.add("visible");
+        return;
+      }
+
+      empty.classList.remove("visible");
+
+      container.innerHTML = visibleSections.map((sec, idx) => {
+        const secNumIndex = MANUAL_DATA.sections.findIndex(s => s.id === sec.id) + 1;
+        const items = matchedItems.filter(it => it.sectionId === sec.id);
+        return `
+          <section class="qa-section" id="${sec.id}">
+            <div class="section-header">
+              <div class="section-title-group">
+                <span class="section-num">${String(secNumIndex).padStart(2, "0")}</span>
+                <h2>${sec.title}</h2>
+                <span class="pill pill-${sec.tone}">${sec.shortName}</span>
+              </div>
+              <span class="section-count">${items.length} 条</span>
+            </div>
+            ${sec.tip ? `<div class="section-tip internal-only"><strong>内部提示：</strong>${sec.tip}</div>` : ""}
+            <div class="qa-list">
+              ${items.map(it => `
+                <article class="qa-item ${state.allCollapsed && !query ? "collapsed" : ""}" id="${it.id}">
+                  <button class="qa-trigger" type="button" aria-expanded="${!(state.allCollapsed && !query)}">
+                    <span class="qa-q-left">
+                      <span class="qa-id">${it.id}</span>
+                      <span class="qa-question">${highlightText(it.question, query)}</span>
+                    </span>
+                    <span class="qa-toggle-icon" aria-hidden="true">${state.allCollapsed && !query ? "+" : "−"}</span>
+                  </button>
+                  <div class="qa-body">
+                    <div class="answer-box">
+                      <div class="answer-bar">
+                        <span class="answer-label">可直接发送给客户</span>
+                        <button class="btn-copy" type="button" data-copy-id="${it.id}">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                          <span>复制话术</span>
+                        </button>
+                      </div>
+                      <div class="answer-content">${highlightText(it.answerHtml, query)}</div>
+                    </div>
+                    ${it.tipHtml ? `
+                      <div class="tip-box internal-only">
+                        <span class="tip-tag">内部技巧</span>
+                        ${highlightText(it.tipHtml, query)}
+                      </div>
+                    ` : ""}
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      // Bind accordions & copy buttons
+      container.querySelectorAll(".qa-trigger").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = btn.closest(".qa-item");
+          const collapsed = item.classList.toggle("collapsed");
+          btn.setAttribute("aria-expanded", String(!collapsed));
+          btn.querySelector(".qa-toggle-icon").textContent = collapsed ? "+" : "−";
+        });
+      });
+
+      container.querySelectorAll("[data-copy-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const entry = copyMap.get(btn.dataset.copyId);
+          if (entry) copyToClipboard(entry.text, btn, entry.label);
+        });
+      });
+    }
+
+    // Bind global controls
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearSearch");
+
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      clearBtn.classList.toggle("visible", state.query.length > 0);
+      render();
+    });
+
+    function resetAllFilters() {
+      state.query = "";
+      state.activeSection = "all";
+      searchInput.value = "";
+      clearBtn.classList.remove("visible");
+      render();
+    }
+
+    clearBtn.addEventListener("click", () => {
+      state.query = "";
+      searchInput.value = "";
+      clearBtn.classList.remove("visible");
+      searchInput.focus();
+      render();
+    });
+
+    document.getElementById("resetFilter").addEventListener("click", resetAllFilters);
+    document.getElementById("emptyReset").addEventListener("click", resetAllFilters);
+
+    document.getElementById("toggleCollapse").addEventListener("click", () => {
+      state.allCollapsed = !state.allCollapsed;
+      document.getElementById("collapseLabel").textContent = state.allCollapsed ? "展开答案" : "收起答案";
+      render();
+    });
+
+    const toggleInternalBtn = document.getElementById("toggleInternal");
+    toggleInternalBtn.addEventListener("click", () => {
+      state.showInternal = !state.showInternal;
+      document.body.classList.toggle("hide-internal", !state.showInternal);
+      toggleInternalBtn.classList.toggle("active", state.showInternal);
+      document.getElementById("internalLabel").textContent = state.showInternal ? "内部技巧：开" : "内部技巧：关";
+      showToast(state.showInternal ? "已显示内部客服技巧与定责表" : "已隐藏内部技巧（适合对外展示）");
+    });
+
+    document.querySelectorAll("[data-jump]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const el = document.querySelector(btn.dataset.jump);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // Keyboard shortcuts: / or Cmd/Ctrl+K focuses search, Esc clears
+    document.addEventListener("keydown", e => {
+      if ((e.key === "/" && document.activeElement !== searchInput) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      } else if (e.key === "Escape" && document.activeElement === searchInput) {
+        if (searchInput.value) {
+          state.query = "";
+          searchInput.value = "";
+          clearBtn.classList.remove("visible");
+          render();
+        } else {
+          searchInput.blur();
+        }
+      }
+    });
+
+    // Back to top visibility via IntersectionObserver on hero
+    const backTop = document.getElementById("backTop");
+    const heroEl = document.querySelector(".hero");
+    if ("IntersectionObserver" in window && heroEl) {
+      const io = new IntersectionObserver(entries => {
+        backTop.classList.toggle("visible", !entries[0].isIntersecting);
+      }, { threshold: 0 });
+      io.observe(heroEl);
+    }
+    backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    // Init
+    document.getElementById("totalBadge").textContent = MANUAL_DATA.qaItems.length + " 组高频问答";
+    renderShortcuts();
+    renderQuickCards();
+    renderHandbookTables();
+    render();
+  </script>
+</body>
+</html>
