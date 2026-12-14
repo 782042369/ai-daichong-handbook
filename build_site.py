@@ -352,6 +352,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       --hl-bg: #e3eefc;
       --accent-rgb: 10, 132, 255;
 
+      --col-left: 208px;
+      --col-mid: clamp(310px, 28vw, 408px);
+      --grid-gap: 16px;
+      --card-r: 24px;
+      --wb-height: clamp(540px, calc(100dvh - 108px), 820px);
+
       --font: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
       --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -420,10 +426,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       top: 14px;
       z-index: 50;
       display: grid;
-      grid-template-columns: 220px minmax(0, 1fr) 210px;
+      grid-template-columns: var(--col-left) minmax(0, 1fr) var(--col-left);
       align-items: center;
-      gap: 16px;
-      margin-bottom: 22px;
+      gap: var(--grid-gap);
+      margin-bottom: 18px;
       height: 58px;
     }
 
@@ -584,10 +590,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .goo-chip-btn:hover,
     .goo-chip-btn.active { color: var(--blue); }
 
-    /* 右侧：复刻 Demo 02 液态操作菜单按钮（点击拖着液桥流下菜单） */
+    /* 右侧：复刻 Demo 02 液态操作菜单按钮（严格贴齐最右侧网格线） */
     .liquid-menu-stage {
       position: relative;
-      width: 210px;
+      width: 100%;
       height: 58px;
       justify-self: end;
     }
@@ -684,20 +690,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       stroke-linejoin: round;
     }
 
-    /* ================= 顶部快捷区：高频短语 + Demo 03 叠放必发卡 ================= */
+    /* ================= 顶部快捷区：与下方三栏共享完全一致的 3 列网格轴线 ================= */
     .top-deck {
       display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
-      gap: 18px;
-      margin-bottom: 20px;
+      grid-template-columns: var(--col-left) var(--col-mid) minmax(0, 1fr);
+      gap: var(--grid-gap);
+      margin-bottom: var(--grid-gap);
       align-items: stretch;
     }
 
     .deck-card {
-      border-radius: 24px;
+      grid-column: 1 / 3;
+      border-radius: var(--card-r);
       padding: 16px 20px;
       position: relative;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .deck-head {
@@ -731,17 +741,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     .sc-grid {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 7px;
     }
 
     .sc-pill {
       display: inline-flex;
       align-items: center;
+      justify-content: flex-start;
       gap: 5px;
-      padding: 6px 11px;
-      border-radius: 12px;
+      padding: 7px 10px;
+      border-radius: 11px;
       border: 0;
       background: rgba(255, 255, 255, 0.85);
       box-shadow:
@@ -751,6 +762,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: var(--ink);
       font: 500 12px/1 var(--font);
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
       transition: transform 240ms var(--ease-out), background 180ms ease, color 180ms ease, box-shadow 220ms ease;
     }
 
@@ -784,26 +797,28 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     .sc-pill.copied .sc-cmd { color: #15803d; }
 
-    /* 复刻 Demo 03 通知堆叠风：必发话术双液态卡 */
+    /* 复刻 Demo 03 通知堆叠风：严格对齐第三列，高度与左侧快捷卡严丝合缝平齐 */
     .stack-deck {
+      grid-column: 3 / 4;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      height: 100%;
     }
 
     .note-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      height: 100%;
     }
 
     .note-card {
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       border-radius: 20px;
       cursor: pointer;
       transition: transform 320ms var(--ease-out), box-shadow 280ms var(--ease-out);
@@ -910,20 +925,43 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .ctl-sub:hover { background: rgba(22, 24, 29, 0.11); color: var(--ink); }
     .ctl-sub:active { transform: scale(0.94); }
 
-    /* ================= 主三栏液态玻璃工作台 ================= */
+    /* ================= 主三栏液态玻璃工作台（三栏等高齐平、统一圆角） ================= */
     .workbench {
       display: grid;
-      grid-template-columns: 204px minmax(310px, 405px) minmax(0, 1fr);
-      gap: 18px;
-      align-items: start;
+      grid-template-columns: var(--col-left) var(--col-mid) minmax(0, 1fr);
+      gap: var(--grid-gap);
+      align-items: stretch;
     }
 
-    /* 左栏：带弹簧滑动高亮块 (.spring-hl) 的场景导航 */
+    /* 左栏：与中右栏严格等高，底部放置内部参考与状态说明 */
     .cat-card {
       position: sticky;
       top: 84px;
-      border-radius: 24px;
-      padding: 12px 10px;
+      height: var(--wb-height);
+      border-radius: var(--card-r);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .cat-card::-webkit-scrollbar { width: 4px; }
+    .cat-card::-webkit-scrollbar-thumb { background: rgba(28, 37, 54, 0.12); border-radius: 99px; }
+
+    .cat-foot-note {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid rgba(20, 30, 50, 0.06);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .cat-foot-note strong {
+      display: block;
+      color: var(--ink-2);
+      font-weight: 600;
+      margin-bottom: 2px;
     }
 
     .cat-group-label {
@@ -1010,14 +1048,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       margin: 8px 8px;
     }
 
-    /* 中栏：带弹簧高亮与快速复制的问题列表 */
+    /* 中栏：与左右栏严格等高，内部独立滚动 */
     .list-card {
       position: sticky;
       top: 84px;
-      border-radius: 26px;
+      height: var(--wb-height);
+      border-radius: var(--card-r);
       display: flex;
       flex-direction: column;
-      max-height: calc(100dvh - 108px);
       overflow: hidden;
     }
 
@@ -1139,16 +1177,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       text-overflow: ellipsis;
     }
 
-    /* 右栏：带动态染色玻璃光泽与切题微沉回弹的详情工作台 */
+    /* 右栏：与左中栏严格等高，内容独立滚动，底栏稳钉最底边 */
     .detail-card {
       position: sticky;
       top: 84px;
-      border-radius: 28px;
-      padding: 28px 30px;
-      min-height: 480px;
+      height: var(--wb-height);
+      border-radius: var(--card-r);
+      padding: 24px 28px 18px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
       overflow: hidden;
       transition: box-shadow 450ms var(--ease-out);
       box-shadow:
@@ -1172,18 +1209,32 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       z-index: 1;
       display: flex;
       flex-direction: column;
-      gap: 20px;
       flex: 1;
+      min-height: 0;
       will-change: transform, opacity;
     }
+
+    .detail-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 18px 2px 14px 0;
+    }
+
+    .detail-scroll::-webkit-scrollbar { width: 5px; }
+    .detail-scroll::-webkit-scrollbar-thumb { background: rgba(28, 37, 54, 0.14); border-radius: 99px; }
 
     .detail-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 14px;
-      padding-bottom: 18px;
+      padding-bottom: 16px;
       border-bottom: 1px solid rgba(20, 30, 50, 0.06);
+      flex: none;
     }
 
     .detail-badges {
@@ -1467,8 +1518,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .mobile-inline { display: none; }
 
     @media (max-width: 1120px) {
+      :root { --col-left: 188px; --col-mid: 310px; }
       .top-deck { grid-template-columns: 1fr; }
-      .workbench { grid-template-columns: 186px minmax(270px, 340px) minmax(0, 1fr); }
+      .deck-card, .stack-deck { grid-column: auto; }
+      .note-stack { flex-direction: row; }
     }
 
     @media (max-width: 920px) {
@@ -1481,7 +1534,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
       .brand-pill { padding: 0 10px; }
       .brand-text { display: none; }
-      .liquid-menu-stage { width: 106px; }
+      .liquid-menu-stage { width: 122px; }
+      .sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .note-stack { flex-direction: column; }
       .cat-card, .detail-card { display: none; }
       .mobile-cats {
         display: flex;
@@ -1502,7 +1557,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
       .m-cat-btn.active { background: var(--blue); color: #ffffff; box-shadow: 0 6px 14px -4px rgba(10, 132, 255, 0.45); }
       .workbench { grid-template-columns: 1fr; }
-      .list-card { position: static; max-height: none; }
+      .list-card { position: static; height: auto; max-height: none; }
       .mobile-inline {
         display: block;
         margin-top: 10px;
@@ -1654,6 +1709,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <span class="cat-left"><span class="cat-dot" style="background:#ff9500"></span><span>定责 &amp; 红黑榜</span></span>
             <span class="cat-count">2</span>
           </button>
+        </div>
+        <div class="cat-foot-note">
+          <strong>快捷操作提示</strong>
+          按 / 唤起液态搜索<br />
+          ↑ ↓ 切题 · 右上角切换视图
         </div>
       </aside>
 
@@ -1909,10 +1969,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const menuHl = document.getElementById("menuHl");
       const opts = [...dropdownUi.querySelectorAll(".menu-opt")];
 
-      const BTN = { x: 96, y: 4, w: 122, h: 50, r: 25 };
-      const BTN_OPEN = { x: 96, y: 4, w: 122, h: 46, r: 23 };
-      const PANEL = { x: 24, y: 62, w: 194, h: 168, r: 22 };
-      const INSIDE = { x: 108, y: 10, w: 98, h: 36, r: 18 };
+      const BTN = { x: 108, y: 4, w: 122, h: 50, r: 25 };
+      const BTN_OPEN = { x: 108, y: 4, w: 122, h: 46, r: 23 };
+      const PANEL = { x: 36, y: 62, w: 194, h: 168, r: 22 };
+      const INSIDE = { x: 120, y: 10, w: 98, h: 36, r: 18 };
 
       let pCur = 0;
       let pTarget = 0;
@@ -2276,7 +2336,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
           <div class="mobile-inline">${renderHandbookHTML()}</div>
         `;
-        detailEl.innerHTML = renderHandbookHTML();
+        detailEl.innerHTML = `<div class="detail-scroll" style="padding-top:2px">${renderHandbookHTML()}</div>`;
         moveQListHl(rowsEl.querySelector(".q-row.selected"), true);
         rowsEl.querySelectorAll("[data-hb]").forEach(row => {
           row.addEventListener("click", () => {
@@ -2380,15 +2440,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <h1 class="detail-title">${quickCard.title}</h1>
             </div>
           </div>
-          <div class="script-well">
-            <div class="script-bar">
-              <span class="script-bar-label">直接发送给客户的完整文案</span>
-              <button class="copy-cta" id="stageCopy" type="button">
-                <span data-copy-label>一键复制话术</span>
-                <span class="copy-cta-orb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
-              </button>
+          <div class="detail-scroll">
+            <div class="script-well">
+              <div class="script-bar">
+                <span class="script-bar-label">直接发送给客户的完整文案</span>
+                <button class="copy-cta" id="stageCopy" type="button">
+                  <span data-copy-label>一键复制话术</span>
+                  <span class="copy-cta-orb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+                </button>
+              </div>
+              <div class="script-body">${quickCard.html}</div>
             </div>
-            <div class="script-body">${quickCard.html}</div>
           </div>
           <div class="detail-foot">
             <span>建议在微信 / 企微存为快捷短语 ${quickCard.code}</span>
@@ -2427,20 +2489,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        ${cur.secTip ? `<div class="sec-alert internal-only"><strong>专题提醒：</strong>${cur.secTip}</div>` : ""}
+        <div class="detail-scroll">
+          ${cur.secTip ? `<div class="sec-alert internal-only"><strong>专题提醒：</strong>${cur.secTip}</div>` : ""}
 
-        <div class="script-well">
-          <div class="script-bar">
-            <span class="script-bar-label">可直接发送给客户</span>
-            <button class="copy-cta" id="stageCopy" type="button">
-              <span data-copy-label>复制话术</span>
-              <span class="copy-cta-orb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
-            </button>
+          <div class="script-well">
+            <div class="script-bar">
+              <span class="script-bar-label">可直接发送给客户</span>
+              <button class="copy-cta" id="stageCopy" type="button">
+                <span data-copy-label>复制话术</span>
+                <span class="copy-cta-orb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+              </button>
+            </div>
+            <div class="script-body">${highlight(cur.answerHtml, q)}</div>
           </div>
-          <div class="script-body">${highlight(cur.answerHtml, q)}</div>
-        </div>
 
-        ${cur.tipHtml ? `<div class="tip-well internal-only"><div class="tip-well-head">客服内部技巧（不要发给客户）</div>${highlight(cur.tipHtml, q)}</div>` : ""}
+          ${cur.tipHtml ? `<div class="tip-well internal-only"><div class="tip-well-head">客服内部技巧（不要发给客户）</div>${highlight(cur.tipHtml, q)}</div>` : ""}
+        </div>
 
         <div class="detail-foot">
           <span>键盘 ↑ ↓ 切题 · / 唤起液态搜索</span>
