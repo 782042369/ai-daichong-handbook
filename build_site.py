@@ -155,6 +155,9 @@ def parse_markdown(md: str) -> dict:
                                 if "质保" in status_raw and "不质保" not in status_raw:
                                     status_type = "pass"
                                     status_label = "质保"
+                                elif "看资金到账" in status_raw:
+                                    status_type = "check"
+                                    status_label = "看资金到账"
                                 elif "不质保" in status_raw:
                                     status_type = "deny"
                                     status_label = "不质保"
